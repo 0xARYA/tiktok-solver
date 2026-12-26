@@ -1,5 +1,4 @@
-//! The device reports: all the scripts find out about the browser. A page sends the main script's before its first
-//! request, and the extra script's a little later.
+//! The device reports: all the scripts find out about the browser, which a page sends before anything else.
 
 mod extra;
 mod main;
@@ -41,7 +40,7 @@ pub struct Report {
 pub struct Subject<'a> {
     device: &'a Device,
     build: &'a Build,
-    state: &'a PageState,
+    pub state: &'a PageState,
     visitor_id: &'a str,
     loading: Loading,
     /// When the script looked, in Unix milliseconds.
@@ -77,7 +76,7 @@ impl<'a> Subject<'a> {
     }
 
     /// The body of the extra script's report. Nothing for a script that numbers no fields.
-    pub fn describe_again(
+    pub fn describe_graphics(
         &self,
         script: &ExtraScript,
         runtime: &mut impl Runtime,

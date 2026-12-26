@@ -15,7 +15,13 @@ pub struct PageState {
     pub total_requests: u32,
     pub signed_requests: u32,
     pub frontier_signatures: u32,
-    /// Known from the page's first report on.
+    /// The tokens the page got while it had none.
+    #[serde(default)]
+    pub first_tokens: Vec<String>,
+    /// How many reports of the browser the page has made.
+    #[serde(default)]
+    pub reports: u32,
+    /// Known from the first report on.
     #[serde(default)]
     pub loading: Option<Loading>,
 }
@@ -28,25 +34,24 @@ pub struct Loading {
     pub main_script_started: u64,
     pub settings_requested: u64,
     pub settings_received: u64,
-    pub extra_script_started: u64,
 }
 
 impl Loading {
+    /// The scripts stop waiting for their slowest checks after this long, and report without them.
+    const PATIENCE: u64 = 8000;
+
     /// Of a page whose first report is collected now.
     pub(crate) fn draw(collected: u64, runtime: &mut impl Runtime) -> Self {
         let mut up_to = |limit: u32| u64::from(runtime.random() % limit);
         let main_script_started = 3 + up_to(6);
         let settings_requested = 200 + up_to(900);
         let settings_received = settings_requested + 150 + up_to(1500);
-        let extra_script_started = settings_received + 200 + up_to(700);
-        let reported = extra_script_started + 500 + up_to(3000);
 
         Self {
-            opened_at: collected - reported,
+            opened_at: collected - Self::PATIENCE - main_script_started - up_to(200),
             main_script_started,
             settings_requested,
             settings_received,
-            extra_script_started,
         }
     }
 }

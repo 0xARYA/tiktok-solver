@@ -46,6 +46,8 @@ impl Signer {
             total_requests: REQUESTS_OF_THE_SCRIPTS,
             signed_requests: 0,
             frontier_signatures: 0,
+            first_tokens: Vec::new(),
+            reports: 0,
             loading: None,
         };
 

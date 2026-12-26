@@ -15,15 +15,17 @@
 //!
 //! # Reporting the device
 //!
-//! Before anything else a page tells TikTok about the browser and gets its first real token for it. Only SDK 5.3.
+//! Before anything else a page tells TikTok about the browser, in up to three reports, and gets a token for each.
+//! Only SDK 5.3.
 //!
 //! ```
-//! # use signer::{Page, ReportTarget};
-//! # fn example(page: &mut Page, target: &ReportTarget) {
+//! # use signer::{Page, Report, ReportTarget};
+//! # fn example(page: &mut Page, target: &ReportTarget, post: impl Fn(&Report) -> String) {
 //! // `extractor::report_target` reads the target from the page.
-//! if let Some(report) = page.report(target) {
-//!     // POST `report.body` to `report.url` with `report.headers`,
-//!     // then pass the response's `x-ms-token` header to `page.renew_token`.
+//! while let Some(report) = page.report(target) {
+//!     // POST `report.body` to `report.url` with `report.headers`.
+//!     let token = post(&report); // the response's `x-ms-token` header
+//!     page.renew_token(token);
 //! }
 //! # }
 //! ```

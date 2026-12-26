@@ -4,6 +4,7 @@ use super::{APPS, MAIN_SITE, Subject};
 use crate::device::{Battery, Canvas, Device, Globals, Input, Locale, Navigator, Screen, Window};
 use crate::fingerprint::canvas_hash;
 use crate::json::{Json, number, object, value};
+use crate::state::PageState;
 
 /// In the order of their bits.
 const FONTS: [&str; 29] = [
@@ -121,7 +122,7 @@ pub fn describe(subject: &Subject) -> Json {
         .collect();
 
     object! {
-        "tokenList": [(); 0],
+        "tokenList": state.first_tokens,
         "navigator": describe_navigator(device),
         "wID": describe_identity(subject),
         "window": describe_window(device, &page_url),
@@ -253,7 +254,7 @@ fn describe_identity(subject: &Subject) -> Json {
         "privacyMode": 514,
         "aidList": APPS,
         "aN": "1111111",
-        "seq": [1, 1],
+        "seq": reasons(state),
         "propLength": describe_names(&device.globals),
         "objProx": "11111111111111111",
         "sri": 1,
@@ -279,13 +280,23 @@ fn describe_identity(subject: &Subject) -> Json {
         "reqM": object! {
             "totalXHRRequests": state.total_requests,
             "totalFetchRequests": 0,
-            "interceptedXHRRequests": 0,
+            "interceptedXHRRequests": state.signed_requests,
             "interceptedFetchRequests": 0,
         },
         "nap": permissions(device),
         "permState": notifications.map_or("", String::as_str),
         "rtcIP": "",
-        "index": 2,
+        "index": 2 + state.reports,
+    }
+}
+
+/// Why the scripts have reported so far. The page runs the main script twice, and both times it ran out of
+/// patience (1). The second report is for the new token (3).
+fn reasons(state: &PageState) -> &'static [u32] {
+    if state.reports == 0 {
+        &[1, 1]
+    } else {
+        &[1, 1, 3]
     }
 }
 

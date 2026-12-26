@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use crate::build::{ExtraScript, Signing};
+use crate::build::Signing;
 use crate::report::{self, Report, ReportTarget, Subject};
 use crate::request::{FrontierSignature, Request, Signed};
 use crate::runtime::{Runtime, SystemRuntime};
@@ -23,7 +23,11 @@ impl<E: Runtime> Page<E> {
 
     /// Takes over the token of a response's `x-ms-token` header.
     pub fn renew_token(&mut self, ms_token: impl Into<String>) {
-        self.state.ms_token = ms_token.into();
+        let ms_token = ms_token.into();
+        if self.state.ms_token.is_empty() {
+            self.state.first_tokens.push(ms_token.clone());
+        }
+        self.state.ms_token = ms_token;
     }
 
     /// Replaces what the page is taken to have seen of its user.
@@ -51,38 +55,34 @@ impl<E: Runtime> Page<E> {
         signed
     }
 
-    /// Reports the browser, as a page does before its first request. The response brings the page's first
-    /// real token. Nothing for SDKs before 5.3, whose reports look different.
+    /// The next report a page makes of its browser, before any other request. There are up to three: the main
+    /// script's, once more when that brought the first token, and the extra script's. Every response brings a
+    /// token. Nothing after the last one, nor for SDKs before 5.3, whose reports look different.
     pub fn report(&mut self, target: &ReportTarget) -> Option<Report> {
-        self.send_report(target, |subject, _, runtime| {
-            Some(subject.describe(runtime))
-        })
-    }
-
-    /// Reports it once more, as the extra script does a few seconds later, in greater detail. The response
-    /// brings a token of its own.
-    pub fn report_again(&mut self, target: &ReportTarget) -> Option<Report> {
-        self.send_report(target, |subject, script, runtime| {
-            subject.describe_again(script, runtime)
-        })
-    }
-
-    fn send_report(
-        &mut self,
-        target: &ReportTarget,
-        describe: impl FnOnce(&Subject, &ExtraScript, &mut E) -> Option<String>,
-    ) -> Option<Report> {
         let Identity { device, build, .. } = &*self.identity;
         let Signing::Dynosaur(extra) = &build.signing else {
             return None;
         };
-        let visitor_id = &target.visitor_id;
-        let runtime = &mut self.runtime;
-        let subject = Subject::new(device, build, &mut self.state, visitor_id, runtime);
-        let body = describe(&subject, extra, runtime)?;
+        // A page that had a token to begin with has no first one to report.
+        if self.state.reports == 1 && self.state.first_tokens.is_empty() {
+            self.state.reports += 1;
+        }
 
+        let runtime = &mut self.runtime;
+        let subject = Subject::new(device, build, &mut self.state, &target.visitor_id, runtime);
+        let body = match subject.state.reports {
+            0 | 1 => subject.describe(runtime),
+            2 => subject.describe_graphics(extra, runtime)?,
+            _ => return None,
+        };
+        self.state.reports += 1;
+
+        // Nobody has touched the page yet.
+        let interaction = std::mem::take(&mut self.state.interaction);
         let request = Request::post(&target.url, body.as_bytes(), report::CONTENT_TYPE);
         let Signed { url, headers } = self.sign(request);
+        self.state.interaction = interaction;
+
         Some(Report { url, headers, body })
     }
 
