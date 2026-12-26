@@ -6,9 +6,6 @@ use super::{LOGIN, Subject, main};
 use crate::build::ExtraScript;
 use crate::device::{Adapter, Device, Graphics, WebGl2, WebGpu};
 
-/// How long the extra script has been running when it reports.
-const RUNNING_MILLISECONDS: u64 = 2266;
-
 /// In the order the script lists them.
 const WEBGPU_LIMITS: [&str; 34] = [
     "maxTextureDimension1D",
@@ -85,7 +82,12 @@ const TEXTURE_FORMATS: [(&[&str], &[&str]); 16] = [
     (&["eac-r11", "eac-rg11"], &["unorm", "snorm"]),
 ];
 
-pub fn describe(subject: &Subject, script: &ExtraScript) -> Map<String, Value> {
+pub fn describe(
+    subject: &Subject,
+    script: &ExtraScript,
+    running: u64,
+    init: u64,
+) -> Map<String, Value> {
     let Subject {
         device,
         loading,
@@ -102,10 +104,13 @@ pub fn describe(subject: &Subject, script: &ExtraScript) -> Map<String, Value> {
     identity["aid"] = json!(LOGIN);
     identity["scmVersion"] = json!(script.scm_version);
     identity["seq"] = json!([1]);
-    identity["timings"]["exScriptLoadedMs"] =
-        json!(collected - loading.opened_at - RUNNING_MILLISECONDS);
-    identity["timings"]["exInitMs"] = json!(4);
-    identity["timings"]["exDeviceReportMs"] = json!(RUNNING_MILLISECONDS);
+    identity["timings"]["exScriptLoadedMs"] = json!(
+        collected
+            .saturating_sub(loading.opened_at)
+            .saturating_sub(running)
+    );
+    identity["timings"]["exInitMs"] = json!(init);
+    identity["timings"]["exDeviceReportMs"] = json!(running);
     identity["dFP"]["script"] = json!(117);
     identity["dFP"]["tE"] = json!(256);
     identity["webglEntropy"] = describe_graphics(device);

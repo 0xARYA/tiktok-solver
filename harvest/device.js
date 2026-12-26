@@ -156,8 +156,8 @@
     const unmasked = context.getExtension("WEBGL_debug_renderer_info");
 
     return {
-      vendor: context.getParameter(unmasked.UNMASKED_VENDOR_WEBGL),
-      renderer: context.getParameter(unmasked.UNMASKED_RENDERER_WEBGL),
+      vendor: unmasked ? context.getParameter(unmasked.UNMASKED_VENDOR_WEBGL) : "",
+      renderer: unmasked ? context.getParameter(unmasked.UNMASKED_RENDERER_WEBGL) : "",
       version: parameter("VERSION"),
       shading_language_version: parameter("SHADING_LANGUAGE_VERSION"),
       extensions: context.getSupportedExtensions(),
@@ -205,11 +205,11 @@
     const adapter = await navigator.gpu?.requestAdapter();
     if (!adapter) return null;
 
-    const describe = ({ info }) => ({
-      vendor: info.vendor,
-      architecture: info.architecture,
-      device: info.device,
-      description: info.description,
+    const describe = (adapter) => ({
+      vendor: adapter?.info.vendor ?? "",
+      architecture: adapter?.info.architecture ?? "",
+      device: adapter?.info.device ?? "",
+      description: adapter?.info.description ?? "",
     });
     const preferring = (powerPreference) => navigator.gpu.requestAdapter({ powerPreference });
     const device = await adapter.requestDevice();
@@ -360,12 +360,15 @@
 
   const { calendar, locale, numberingSystem, timeZone } = Intl.DateTimeFormat().resolvedOptions();
 
+  // Drawn once; a second draw tells whether the browser adds noise.
+  const reportDraw = reportDrawing();
+
   const device = {
     user_agent: navigator.userAgent,
     canvas: {
       signature_drawing: signatureDrawing(),
-      report_drawing: reportDrawing(),
-      is_stable: reportDrawing() === reportDrawing(),
+      report_drawing: reportDraw,
+      is_stable: reportDraw === reportDrawing(),
     },
     checks: {
       hooked: attempt(hooked),
@@ -424,7 +427,7 @@
     },
     input: {
       can_hover: matchMedia("(hover: hover)").matches,
-      pointer: ["none", "coarse", "fine"].find((kind) => matchMedia(`(any-pointer: ${kind})`).matches),
+      pointer: ["fine", "coarse", "none"].find((kind) => matchMedia(`(any-pointer: ${kind})`).matches),
       has_touch_events: attempt(() => document.createEvent("TouchEvent")),
       has_touch_handlers: "ontouchstart" in window,
     },

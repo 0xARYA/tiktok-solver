@@ -237,7 +237,7 @@ fn describe_identity(subject: &Subject) -> Json {
             "resourceRequestMs": loading.settings_requested,
             "resourceResponseMs": loading.settings_received,
             "exScriptLoadedMs": -1,
-            "coreDeviceReportMs": collected - loading.opened_at,
+            "coreDeviceReportMs": collected.saturating_sub(loading.opened_at),
             "exInitMs": -1,
             "exDeviceReportMs": -1,
         },
