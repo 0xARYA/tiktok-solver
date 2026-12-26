@@ -9,6 +9,9 @@ use signer::ExtraScript;
 use crate::error::{Error, Result};
 use crate::settings::Settings;
 
+/// What a script names its proof when it announces it.
+const PROOF: &str = "computeExProof";
+
 /// The script the server's settings point to, `webmssdk_ex.js`.
 #[derive(Debug, Clone, Copy)]
 pub struct ExtraSource<'a> {
@@ -20,6 +23,16 @@ pub fn read(extra: ExtraSource) -> Result<ExtraScript> {
     let program = Program::read(extra.source)?.decompile()?;
     let allocator = Allocator::default();
     let script = Script::parse(&allocator, &program)?;
+
+    let server_proof = extra.settings.server_proof.clone();
+    if !program.contains(PROOF) {
+        return Ok(ExtraScript {
+            scm_version: "0".into(),
+            seed: 0,
+            proof: Vec::new(),
+            server_proof,
+        });
+    }
 
     let announcement = script
         .semantic
@@ -38,7 +51,7 @@ pub fn read(extra: ExtraSource) -> Result<ExtraScript> {
         seed: announcement.seed,
         proof: arithmetic::steps(&script, proof)
             .ok_or(Error::NotFound("readable proof function"))?,
-        server_proof: extra.settings.server_proof.clone(),
+        server_proof,
     })
 }
 
@@ -60,7 +73,7 @@ impl<'a> Announcement<'a> {
                 .map(|property| &property.value)
         };
 
-        let Expression::Identifier(proof) = value("computeExProof")? else {
+        let Expression::Identifier(proof) = value(PROOF)? else {
             return None;
         };
         let Expression::NumericLiteral(seed) = value("exBundleSeed")? else {

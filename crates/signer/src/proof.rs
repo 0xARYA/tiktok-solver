@@ -28,8 +28,12 @@ pub fn compute(steps: &[Step], seed: u32) -> u32 {
     results.last().copied().unwrap_or_default()
 }
 
-/// The main script's digest of the seed the extra script announces.
+/// The main script's digest of the seed the extra script announces, or `0` without one.
 pub fn seed_digest(extra: &ExtraScript) -> String {
+    if extra.seed == 0 {
+        return "0".into();
+    }
+
     let digest = Sha256::new()
         .chain_update("wmsdk:ex_bundle_wire:v1|")
         .chain_update(extra.seed.to_be_bytes())

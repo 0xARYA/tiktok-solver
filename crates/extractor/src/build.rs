@@ -65,6 +65,22 @@ mod tests {
         }
     }
 
+    /// Served beside the same main scripts as its successors.
+    #[test]
+    #[ignore = "needs samples/"]
+    fn reads_an_extra_script_that_proves_nothing() {
+        let extra = ExtraSource {
+            source: &sample("webmssdk_ex-without-proof.js"),
+            settings: &Settings::read(&sample("settings.json")).unwrap(),
+        };
+
+        let build = extract_build(&sample("webmssdk-5.3.3.js"), Some(extra)).unwrap();
+        let Signing::Dynosaur(extra) = build.signing else {
+            panic!("not SDK 5.3");
+        };
+        assert!(extra.proof.is_empty());
+    }
+
     #[test]
     #[ignore = "needs samples/"]
     fn refuses_sdk_5_3_without_its_extra_script() {

@@ -22,7 +22,8 @@ pub enum Signing {
     Dynosaur(ExtraScript),
 }
 
-/// The second script (`webmssdk_ex`) a page loads.
+/// The second script (`webmssdk_ex`) a page loads. An older one proves nothing: its version is `0`, its seed zero
+/// and its proof empty.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ExtraScript {
     pub scm_version: String,
