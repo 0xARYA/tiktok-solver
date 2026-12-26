@@ -8,7 +8,7 @@ mod settings;
 mod stack_machine;
 mod versions;
 
-pub use build::extract_build;
+pub use build::{extract_build, read_release};
 pub use error::{Error, Result};
 pub use extra_script::ExtraSource;
 pub use page::{main_script_url, report_target, settings_url};

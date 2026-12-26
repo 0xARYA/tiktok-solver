@@ -4,6 +4,8 @@ pub enum Error {
     Settings(String),
     #[error("{0} not found")]
     NotFound(&'static str),
+    #[error("downloading {0}")]
+    Download(Box<dyn std::error::Error + Send + Sync>),
     #[error(transparent)]
     Decompiler(#[from] decompiler::Error),
 }

@@ -2,10 +2,45 @@ use signer::{Build, Signing};
 
 use crate::error::{Error, Result};
 use crate::extra_script::{self, ExtraSource};
+use crate::page::{main_script_url, settings_url};
+use crate::settings::Settings;
 use crate::{stack_machine, versions};
 
 /// The proof `X-Dynosaur` carries. Scripts that make another signature know nothing of it.
 const EXTRA_PROOF: &str = "exBundleProof";
+
+/// Reads the [`Build`] for the release a page runs, fetching the one or two scripts it names with `download`.
+///
+/// `download` is the caller's HTTP: given a URL, it returns the body. The main site also names a second script
+/// in its settings; pages that name none (SDK 5.0 to 5.2) are built from the main script alone.
+pub fn read_release(
+    page_html: &str,
+    page_url: &str,
+    mut download: impl FnMut(
+        &str,
+    )
+        -> std::result::Result<String, Box<dyn std::error::Error + Send + Sync>>,
+) -> Result<Build> {
+    let mut fetch = |url: &str| download(url).map_err(Error::Download);
+    let main = fetch(main_script_url(page_html)?)?;
+
+    match settings_url(page_html, page_url) {
+        Ok(url) => {
+            let settings = Settings::read(&fetch(&url)?)?;
+            let source = fetch(&settings.extra_script_url)?;
+            extract_build(
+                &main,
+                Some(ExtraSource {
+                    source: &source,
+                    settings: &settings,
+                }),
+            )
+        }
+        // A page without settings runs no second script.
+        Err(Error::NotFound(_)) => extract_build(&main, None),
+        Err(error) => Err(error),
+    }
+}
 
 /// The build of a release. `main` is `webmssdk.js`; only SDK 5.3 needs the extra script.
 pub fn extract_build(main: &str, extra: Option<ExtraSource>) -> Result<Build> {
@@ -103,5 +138,26 @@ mod tests {
     #[ignore = "needs samples/"]
     fn refuses_a_script_that_does_not_sign() {
         assert!(extract_build(&sample("webmssdk_ex.js"), None).is_err());
+    }
+
+    /// Reads a release end to end, fetching each script the page names through the downloader.
+    #[test]
+    #[ignore = "needs samples/"]
+    fn reads_a_release_through_a_downloader() {
+        let html = sample("private/explore.html");
+        let build = read_release(&html, "https://www.tiktok.com/explore", |url| {
+            let file = if url.contains("webmssdk_ex") {
+                "webmssdk_ex.js"
+            } else if url.contains("webmssdk") {
+                "webmssdk-5.3.3.js"
+            } else {
+                "settings.json"
+            };
+            Ok(sample(file))
+        })
+        .unwrap();
+
+        assert_eq!(build.sdk_version, "5.3.3");
+        assert_eq!(build.scm_version, "1.0.0.422");
     }
 }

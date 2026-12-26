@@ -39,7 +39,8 @@ let extra = ExtraSource { source: &extra_script, settings: &settings };
 let build = extract_build(&main_script, Some(extra))?;
 ```
 
-*Only the main site has the second script. For the others pass `None`*
+*Only the main site has the second script; for the others pass `None`.* With a synchronous downloader, one call does all of
+the above: `let build = read_release(&html, page_url, download)?;`
 
 **3. Sign your requests.** The library builds each request and hands you its URL, headers and body; you send it with your
 own client. It never makes a request itself.
