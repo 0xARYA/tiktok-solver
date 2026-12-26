@@ -13,6 +13,9 @@ const EXTRA_PROOF: &str = "exBundleProof";
 ///
 /// `download` is the caller's HTTP: given a URL, it returns the body. The main site also names a second script
 /// in its settings; pages that name none (SDK 5.0 to 5.2) are built from the main script alone.
+///
+/// `page_html` must be the real page. TikTok sometimes serves a small stand-in page that names no script; fetch
+/// the page again until it is the full one (its body is tens of kilobytes) before passing it here.
 pub fn read_release(
     page_html: &str,
     page_url: &str,
