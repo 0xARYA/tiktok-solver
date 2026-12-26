@@ -3,3 +3,4 @@
 /samples
 /capture.har
 .DS_Store
+/.playwright-mcp

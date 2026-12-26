@@ -211,4 +211,28 @@ mod tests {
             assert_eq!(seal(&info, &mut Drawn(key)), page.info_header);
         }
     }
+
+    /// Builds the whole description from a full device, the way the original script does. The pair was
+    /// captured together from one browser: the device, and the header that browser's SDK sent, decrypted.
+    #[test]
+    #[ignore = "needs samples/captured"]
+    fn describes_a_full_device_like_the_original_script() {
+        #[derive(Deserialize)]
+        struct Pair {
+            host: String,
+            device: Device,
+            plaintext: String,
+            timestamp: u64,
+        }
+
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../samples/captured/info-pair.json"
+        );
+        let pair: Pair = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        assert_eq!(
+            describe(&pair.device, &pair.host, pair.timestamp).get(),
+            pair.plaintext
+        );
+    }
 }
