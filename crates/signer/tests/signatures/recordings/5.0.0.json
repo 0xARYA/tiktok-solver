@@ -1,0 +1,276 @@
+{
+ "build": {
+  "sdk_version": "5.0.0",
+  "scm_version": "1.0.0.162",
+  "signing": "legacy"
+ },
+ "pages": [
+  {
+   "name": "untouched",
+   "device": {
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
+    "canvas": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAQCAYAAABQrvyx",
+    "checks": {
+     "hooked": false,
+     "incognito": false,
+     "webdriver": false,
+     "phantom": false,
+     "node": false,
+     "debugger": false,
+     "foreign_dom": true,
+     "local_page": false,
+     "inconsistent": false,
+     "undetected_driver": false
+    },
+    "info": "{\"navigator\":{\"appCodeName\":false,\"appName\":false,\"platform\":\"MacIntel\",\"product\":false,\"productSub\":false,\"hardwareConcurrency\":false,\"cpuClass\":false,\"maxTouchPoints\":false,\"oscpu\":false,\"vendor\":\"Google Inc.\",\"vendorSub\":false,\"doNotTrack\":false,\"vibrate\":false,\"credentials\":false,\"storage\":false,\"requestMediaKeySystemAccess\":false,\"bluetooth\":false},\"window\":{\"Image\":true,\"innerHeight\":false,\"innerWidth\":false,\"screenX\":false,\"screenY\":false,\"isSecureContext\":false,\"devicePixelRatio\":false,\"toolbar\":false,\"locationbar\":false,\"ActiveXObject\":false,\"external\":false,\"mozRTCPeerConnection\":false,\"postMessage\":false,\"webkitRequestAnimationFrame\":false,\"BluetoothUUID\":false,\"netscape\":false},\"document\":{\"characterSet\":true,\"compatMode\":true,\"documentMode\":false,\"layers\":true,\"images\":true},\"webgl\":{\"supportedExtensions\":[\"EXT_texture_filter_anisotropic\",\"WEBGL_debug_renderer_info\"],\"antialias\":true,\"blueBits\":\"BLUE_BITS\",\"depthBits\":\"DEPTH_BITS\",\"greenBits\":\"GREEN_BITS\",\"maxAnisotropy\":\"MAX_TEXTURE_MAX_ANISOTROPY_EXT\",\"maxCombinedTextureImageUnits\":\"MAX_COMBINED_TEXTURE_IMAGE_UNITS\",\"maxCubeMapTextureSize\":\"MAX_CUBE_MAP_TEXTURE_SIZE\",\"maxFragmentUniformVectors\":\"MAX_FRAGMENT_UNIFORM_VECTORS\",\"maxRenderbufferSize\":\"MAX_RENDERBUFFER_SIZE\",\"maxTextureImageUnits\":\"MAX_TEXTURE_IMAGE_UNITS\",\"maxTextureSize\":\"MAX_TEXTURE_SIZE\",\"maxVaryingVectors\":\"MAX_VARYING_VECTORS\",\"maxVertexAttribs\":\"MAX_VERTEX_ATTRIBS\",\"maxVertexTextureImageUnits\":\"MAX_VERTEX_TEXTURE_IMAGE_UNITS\",\"maxVertexUniformVectors\":\"MAX_VERTEX_UNIFORM_VECTORS\",\"shadingLanguageVersion\":\"SHADING_LANGUAGE_VERSION\",\"stencilBits\":\"STENCIL_BITS\",\"version\":\"VERSION\"},\"gpu\":\"UNMASKED_VENDOR_WEBGL/UNMASKED_RENDERER_WEBGL\",\"plugins\":\"\"}"
+   },
+   "url": "https://www.tiktok.com/explore",
+   "ms_token": "",
+   "interaction": {
+    "moved": false,
+    "clicked": false,
+    "typed": false,
+    "moved_fast": false,
+    "typed_fast": false,
+    "impossible_touch": false,
+    "untrusted": false
+   },
+   "now": 1798300000000,
+   "random": [
+    0,
+    0,
+    42949673,
+    3654932954,
+    3284386756,
+    2978767641,
+    138547333,
+    2563125645,
+    3671504302
+   ],
+   "requests": [
+    {
+     "url": "https://www.tiktok.com/api/explore/item_list/?aid=1988&count=8",
+     "signed_url": "https://www.tiktok.com/api/explore/item_list/?aid=1988&count=8&msToken=&X-Bogus=DFSzswSOsOJANaJ-Csubpxr3npsU&_signature=_02B4Z6wo000012E6dzAAAIDBZAb1CnBtv29hPnOAALNsb3"
+    },
+    {
+     "url": "https://www.tiktok.com/api/search/?aid=1988&keyword=a b'c",
+     "signed_url": "https://www.tiktok.com/api/search/?aid=1988&keyword=a%20b%27c&msToken=&X-Bogus=DFSzs5VOKO2ANSicCsubpxr3npQZ&_signature=_02B4Z6wo000012E6dzAAAIDBZAb1CnBs1U9hPnOAALNsda"
+    },
+    {
+     "url": "https://www.tiktok.com/api/no/query/",
+     "signed_url": "https://www.tiktok.com/api/no/query/?msToken=&X-Bogus=DFSzs5VOQDGANSicCsubpxr3npKb&_signature=_02B4Z6wo000012E6dzAAAIDBZAb1CnBvUdthPnOAALNscd"
+    },
+    {
+     "url": "https://www.tiktok.com/api/commit/?aid=1988",
+     "body": "{\"type\":1,\"text\":\"é\"}",
+     "content_type": "application/json",
+     "signed_url": "https://www.tiktok.com/api/commit/?aid=1988&msToken=&X-Bogus=DFSzs5VO892qYWicCsubpxr3npsk&_signature=_02B4Z6wo000012E6dzAAAIDBZAb1CnBszOdhPnOAALNse0"
+    },
+    {
+     "url": "https://www.tiktok.com/api/order/?b=1&aid=1988&b=2=3",
+     "body": "{\"b\":[{\"z\":1.50,\"y\":null}],\"a\":{\"d\":true,\"c\":1e21},\"10\":\"say \\\"hi\\\"\",\"9\":12345678901234567890}",
+     "content_type": "application/json; charset=utf-8",
+     "signed_url": "https://www.tiktok.com/api/order/?b=1&aid=1988&b=2=3&msToken=&X-Bogus=DFSzs5VOX-Qc3WicCsubpxr3npBd&_signature=_02B4Z6wo000012E6dzAAAIDBZAb1CnBtEFdhPnOAALNscd"
+    },
+    {
+     "url": "https://www.tiktok.com/api/form/?aid=1988",
+     "body": "b=2&a=x%20y&c=&9=1&d",
+     "content_type": "application/x-www-form-urlencoded",
+     "signed_url": "https://www.tiktok.com/api/form/?aid=1988&msToken=&X-Bogus=DFSzs5VO89-Z3uicCsubpxr3npK/&_signature=_02B4Z6wo000012E6dzAAAIDBZAb1CnBt4A9hPnOAALNs04"
+    },
+    {
+     "url": "https://www.tiktok.com/api/plain/?aid=1988",
+     "body": "hello",
+     "content_type": "text/plain",
+     "signed_url": "https://www.tiktok.com/api/plain/?aid=1988&msToken=&X-Bogus=DFSzs5VO895sCuicCsubpxr3npBy"
+    }
+   ],
+   "frontier": {
+    "query": "aid=1988&room_id=7300000000000000000&compress=gzip",
+    "payload": "live_id=12,aid=1988,room_id=7300000000000000000",
+    "bogus": "W8MqUOAxJEUZqQ8K",
+    "gnarly": null
+   },
+   "websocket_gnarly": null,
+   "info_header": "RcL1IGNhjSYlEfmHG6maD4fMhpE0z6FLktsCRiFGZEg-NFq1bd9I37bt5vgYcPcPnAuy9lHJrajvnm1kiOJ2PN2NBQ9BVy6ByTmKX6wNH-f2D34BF8BSEv55LNUg72poRyatUqFmRdpBgB69KPbZOJvHYPP2dk.2pnYdlgklFBTbBoo2VmYLAzVcjtDEClH5Dfo9sXEahrzpH766casUIcPhshThLezIeTiu4TptbmiJTu3C913OHeFHrRFPFnRV6ixrd.5ckRQd3uQpr2nEEEwJWQPgDAnu5Tp66JIdTuRMth9wYy2uBoaBmh4aS37NhzLtpn500MXpUpYAXs1ZgFIpiDfU53OWU2D6tOclV9NNOZNTMiqCTBxtz-t0c8Q9Vtw6c36wAzRCBOHs8U3uD7sws6fAzd4FpaU0gjnENkRdQc.Xrn3R9eY2m2Wtm0GbcPaqtd8mWj68yqiW3vn1akYq0zG5R9JfiDvqvqQF8ufkC8JULu1Nc8pFaOh8sMRwN9v6LTtOR8AJPw1.X3NUS2v-N2RZT.4hjpTP4Jgv9jBnCPPYE68YA4TluFUg7JNal.1ukzMGO-BtbSUg7Q7qjiHZs.xopmGalSWWRb99xJfbUe5VrE7pABjGu5Wi.84OFqMZucJqdDhfEksazN2S958a7xZ-mKN5g88PZ8qkwvMnGjsqd151X4YthrlJMLrF-dkO-v23oE0nNrzl9VpCb-wE1Ie.avJ0C9MWyll9FCvA7BQLrMzQzphy4QOEzHh0fzeNqsiC66nh0kRyt44.Ott1ajOgVzliVI3JGtwUyGIho1z5ml2oUpxeV9ASyPg82aZhiIF4z.cM.gNaSVdAdDUmd8KfV.DinrpluCHIUFeNq6sQ.RvSK5W.4Upkd6rHUlzFE8jXYT9plJkw7pw5oAl41NMIWyfyxbgSY13jfDbedLSp8krH1X6CD0EKaWtHEkMjbDtJIfhmoR54yiupKFCZGhE1EiU0uKO0Q9MQbyk6AidVfFJuqcVrjGVLD7m1nuXDvm6t2odJvkQzUH5fPt3AEPIqajBBEYaPsfmvPJh8W4Zujg-iyHYGEQaOg9D7QiKq4MqPlO9P-SAoXNdG27XR9etEr3OS1CT-twizVfz7qw2pU7ZRYY47HrD-YQ1MF6s1EvLHXPzoDWysf9gGLIclJg7.3cMa9jzauKEkluUhFEdTQa2XmHQiYfDJr2tfZn8nWiMC7ropj82wulsZIq8LdkKfKu41UNLJfeGPYiuQrojXTCRbEM99tqSjQDyCrdk0T99gmlDYCZXbGT.I3uo5uALXlwur.5v7sOHDJ0Il52lFNvR2xZvSn6pdItC4zZ-0lrwHWpnNUNobiq42c6zCL3ygeOvg5K1A32GRHh80HnYO1P9qIK-edUw4eIVXppHv-8TvaN.bQMzixSCtcWGbsPXXTBNR6u0hF.t9Zx6uR2AFebqREVHffM-j3ZRd1Y2StfJBwsE35dqjL0gjfGIXyGBMRLijuDD-zVnbWEbJylrS8ILhh9iI5EihzMp48kPGgIthoNVB1Q0ydvJRVf-ayUFlhyJi7SONtKUPqRy424h4wSMZc0MVa7aLkw7THzHvJ4WrSWX-SQXrDaIn8LUBdJ-1OCjs-DGnvamCFEK1CtOwzFXNisYGVMyQ3KyKOQ9Qfq9XEp4TP-WRunidsPwPQB.T.WsT2S42AN26s4AM-0rOO9a657C-Sj1dvclzL5Zzb.CjVVH99w8K6fpSnPYf8bmcuaxcbYk9ozuZxwMiFqqANPTSR973rzKKPulLfNKL4Yh7-hcmcURJois7LvrI6Hx76dcOQQULRkwrDS2rjwq1uKTPb3OWXIHuBEm-0TwMGBvki9HUw8pg4cpevcnWwOVsHC2SS0vtgw3.Jzcjg37YI4MlODI0F6zSJGqByxMHJXezMz7R70uBw059QhJBmO5VA1Br1G--Daq1M2bktUrZPMVJkMWssMLoGu5pLCXa3Hbg28ANghlnMmYtxoFsdvt6SiRxyvhg7ZN0mojTOERwWtNJzdgvd9tnJrN8IKFml0SKqxPsNklphid4ARqt7t0y.Rbff3okAAMmq6WJLS9R8EcA5rgex5J2QTXC57K5fRWAYPizc.eVZXsMoUVzBk5mqzAxE1PIeBC..aGAd5L.ShX3sfxVUp-1YWxclCgShkZShoTeaPKk6HgLCYRdJ3LZDdIKsM9xqyfILkJs2.x9rYl44jRHJC9rA99hINetHDnI1AZBRsgL2vp9ODr1eEySKZHEwccMYOyR4cOT4qkZyo.cePRuCl.MFJGcyAagQ.AmxuKRwCyLS0Hx"
+  },
+  {
+   "name": "used",
+   "device": {
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36",
+    "canvas": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAQCAYAAABQrvyxAAAC1klEQVR4AeyUA5IcQRSGz7aNs20b",
+    "checks": {
+     "hooked": false,
+     "incognito": false,
+     "webdriver": false,
+     "phantom": false,
+     "node": false,
+     "debugger": false,
+     "foreign_dom": false,
+     "local_page": false,
+     "inconsistent": false,
+     "undetected_driver": false
+    },
+    "info": "{\"navigator\":{\"appCodeName\":false,\"appName\":false,\"platform\":\"MacIntel\",\"product\":false,\"productSub\":false,\"hardwareConcurrency\":false,\"cpuClass\":false,\"maxTouchPoints\":false,\"oscpu\":false,\"vendor\":\"Google Inc.\",\"vendorSub\":false,\"doNotTrack\":false,\"vibrate\":false,\"credentials\":false,\"storage\":false,\"requestMediaKeySystemAccess\":false,\"bluetooth\":false},\"window\":{\"Image\":true,\"innerHeight\":false,\"innerWidth\":false,\"screenX\":false,\"screenY\":false,\"isSecureContext\":false,\"devicePixelRatio\":false,\"toolbar\":false,\"locationbar\":false,\"ActiveXObject\":false,\"external\":false,\"mozRTCPeerConnection\":false,\"postMessage\":false,\"webkitRequestAnimationFrame\":false,\"BluetoothUUID\":false,\"netscape\":false},\"document\":{\"characterSet\":true,\"compatMode\":true,\"documentMode\":false,\"layers\":true,\"images\":true},\"webgl\":{\"supportedExtensions\":[\"EXT_texture_filter_anisotropic\",\"WEBGL_debug_renderer_info\"],\"antialias\":true,\"blueBits\":\"BLUE_BITS\",\"depthBits\":\"DEPTH_BITS\",\"greenBits\":\"GREEN_BITS\",\"maxAnisotropy\":\"MAX_TEXTURE_MAX_ANISOTROPY_EXT\",\"maxCombinedTextureImageUnits\":\"MAX_COMBINED_TEXTURE_IMAGE_UNITS\",\"maxCubeMapTextureSize\":\"MAX_CUBE_MAP_TEXTURE_SIZE\",\"maxFragmentUniformVectors\":\"MAX_FRAGMENT_UNIFORM_VECTORS\",\"maxRenderbufferSize\":\"MAX_RENDERBUFFER_SIZE\",\"maxTextureImageUnits\":\"MAX_TEXTURE_IMAGE_UNITS\",\"maxTextureSize\":\"MAX_TEXTURE_SIZE\",\"maxVaryingVectors\":\"MAX_VARYING_VECTORS\",\"maxVertexAttribs\":\"MAX_VERTEX_ATTRIBS\",\"maxVertexTextureImageUnits\":\"MAX_VERTEX_TEXTURE_IMAGE_UNITS\",\"maxVertexUniformVectors\":\"MAX_VERTEX_UNIFORM_VECTORS\",\"shadingLanguageVersion\":\"SHADING_LANGUAGE_VERSION\",\"stencilBits\":\"STENCIL_BITS\",\"version\":\"VERSION\"},\"gpu\":\"UNMASKED_VENDOR_WEBGL/UNMASKED_RENDERER_WEBGL\",\"plugins\":\"\"}"
+   },
+   "url": "https://www.tiktok.com/@long.namelong.namelong.namelong.namelong.namelong.namelong.namelong.name?lang=en",
+   "ms_token": "a-token_of.the=page",
+   "interaction": {
+    "moved": true,
+    "clicked": true,
+    "typed": true,
+    "moved_fast": false,
+    "typed_fast": false,
+    "impossible_touch": false,
+    "untrusted": false
+   },
+   "now": 1798300001340,
+   "random": [
+    0,
+    0,
+    42949673,
+    3654932954,
+    3284386756,
+    2978767641,
+    138547333,
+    2563125645,
+    3671504302
+   ],
+   "requests": [
+    {
+     "url": "https://www.tiktok.com/api/explore/item_list/?aid=1988&count=8",
+     "signed_url": "https://www.tiktok.com/api/explore/item_list/?aid=1988&count=8&msToken=a-token_of.the=page&X-Bogus=DFSzswSLgotANj7YCsubpuT/ZWB8&_signature=_02B4Z6wo000016.aTsAAAIDD8JGbO9ocmVuv2kpAAIDh31"
+    },
+    {
+     "url": "https://www.tiktok.com/api/search/?aid=1988&keyword=a b'c",
+     "signed_url": "https://www.tiktok.com/api/search/?aid=1988&keyword=a%20b%27c&msToken=a-token_of.the=page&X-Bogus=DFSzswVLIMiANSdUCsubpuT/ZWBz&_signature=_02B4Z6wo000016.aTsAAAIDD8JGbO9ocjVuv2kpAAIDhf4"
+    },
+    {
+     "url": "https://www.tiktok.com/api/no/query/",
+     "signed_url": "https://www.tiktok.com/api/no/query/?msToken=a-token_of.the=page&X-Bogus=DFSzswVLd4XANSdUCsubpuT/ZWKE&_signature=_02B4Z6wo000016.aTsAAAIDD8JGbO9ocfLuv2kpAAIDhee"
+    },
+    {
+     "url": "https://www.tiktok.com/api/commit/?aid=1988",
+     "body": "{\"type\":1,\"text\":\"é\"}",
+     "content_type": "application/json",
+     "signed_url": "https://www.tiktok.com/api/commit/?aid=1988&msToken=a-token_of.the=page&X-Bogus=DFSzswVLAIiqYWdUCsubpuT/ZWsB&_signature=_02B4Z6wo000016.aTsAAAIDD8JGbO9ocaD-v2kpAAIDh73"
+    },
+    {
+     "url": "https://www.tiktok.com/api/order/?b=1&aid=1988&b=2=3",
+     "body": "{\"b\":[{\"z\":1.50,\"y\":null}],\"a\":{\"d\":true,\"c\":1e21},\"10\":\"say \\\"hi\\\"\",\"9\":12345678901234567890}",
+     "content_type": "application/json; charset=utf-8",
+     "signed_url": "https://www.tiktok.com/api/order/?b=1&aid=1988&b=2=3&msToken=a-token_of.the=page&X-Bogus=DFSzswVLk7wc3WdUCsubpuT/ZWss&_signature=_02B4Z6wo000016.aTsAAAIDD8JGbO9oeC4uv2kpAAIDhbb"
+    },
+    {
+     "url": "https://www.tiktok.com/api/form/?aid=1988",
+     "body": "b=2&a=x%20y&c=&9=1&d",
+     "content_type": "application/x-www-form-urlencoded",
+     "signed_url": "https://www.tiktok.com/api/form/?aid=1988&msToken=a-token_of.the=page&X-Bogus=DFSzswVLAINZ3udUCsubpuT/ZWKg&_signature=_02B4Z6wo000016.aTsAAAIDD8JGbO9ocukev2kpAAIDhce"
+    },
+    {
+     "url": "https://www.tiktok.com/api/plain/?aid=1988",
+     "body": "hello",
+     "content_type": "text/plain",
+     "signed_url": "https://www.tiktok.com/api/plain/?aid=1988&msToken=a-token_of.the=page&X-Bogus=DFSzswVLAI7sCudUCsubpuT/ZWBC"
+    }
+   ],
+   "frontier": {
+    "query": "aid=1988&room_id=7300000000000000000&compress=gzip",
+    "payload": "live_id=12,aid=1988,room_id=7300000000000000000",
+    "bogus": "W8MqU7AaJEUZqQ/4",
+    "gnarly": null
+   },
+   "websocket_gnarly": null,
+   "info_header": "RcL19MlLDIJpflTyOx9BnBq2wXFsYszvNi41l2zQwmUNj--eBF94b7xMFcR07dIosg9mr3g-eKMvPTWZ5qUtH1K0iMPsrlgsZIvHICV7uFCmKbsm2aBz6fQOC9-2z6B.kfYX-DaQj1asrkYgVOKz14YqpTAxfzSFajoLQqTfx6q68t191U7HQFCn-KxhU30GA8TAHvz7EuQue-4Ewu8.5nS2WlLGpr2jIppoLz7JebOYbcWBuP1A8laCVRCDQqKQjqPSneBpXyAN7QnzocF70ex1VWOiHQeMh68qRwjGOnFYQZQaGyMDX.BR1eKlBsBNBiZlGorkufbRHFBp4VOeeT696sktB0tffRQngjnm20RNuXpTl7vWQQ-jHbWoV7NGNituISJHDXlTQGr00hOpz3m4TcTPKnmymjLhGjpOsCYnYefFpDWvonAijhiWDOHJdEHaK6zDE2-rAsbRyGBRG65AudT33hEC309GNPXpZ0igplELSPIlN8naohO2HCw-mBxMEYFmYo5f9G4Ur1HIZb6puYCTwcsQYmoDbc270P9DvstQ51oVdmxOf-MbhgUlzfy2qG5XAucnOgS3-ae1nSlHVgPEgdtZXApBKa-mmos9NjqFB.PQKc9TwNk-aHl688MYCbNoZCw5AY.34P5F5fhyypQe5KnFfU-0yD4oCenjRgL7.XqvZfPfNr.VQzuveVfh80hJ4k2r8zMpAoMYdlo0AfnBybju.BUf2l9PF86MfFR5c4Xr-yLUaxX.InSn2HXa.wJ52AvYzYkofpcBwOZGkbpNthz6A9n8NWfPaeyz4-DiME.UCPW0LViQkRu-oDaKpJCBBtMWQT6Ycbg1Dm0ep.UDvEwWvZ8ws.iPinspU9cmhAmK4OLGxaQWuaiUdAqTXl1kcnA0H5YNlep8GplTq0yjtSsBCkBfe64qDlPepa2ru5RhVIo9nJIiKnmcvx2fqGPmx.oqhP0tfnGmxksvs1LJvoFEWGU6K3iRRJx2To-Mo1E4LNI1G4.e8kLOX.BgTnGBm4TGftbq9iPQgV4.WtXOxSexvnjGVTkl0YQvDQnYl.xWRjJxIcOrynK2yE9Z-loCkM6XESU6WPDXAjC2uToYlOCkIfjW9NeoT8EUcISh.GzArV0iXbghyzZEylZHO3kdk-06vCga5EPQzZtq.a5wDn1LH93BvFXNfJepkrvunHPD2B3k5ISF9.QS82ez.r9R1y0n61T.9Cle8fbxbphCPHQ5AwFNFoI8Kqi1Sx6DsqT0fh9cqWIG-8Lw2u9KqovNLQTupfdMEhBjUHPO3ife4latACDSzftyIXyfveM6-9bwKg.0QhI7xmFgR7rsjwO.ETZIN1D08QT5IgUQems9sPqlTvmFtzc8xKOKByZR9am6oYgbmi17Z7g77Ywx2700-RLT3axNX.8vWK6TUk.RVhpjMReOq20zXBfHhm7..4LDgNsnSZd0OUyDaJz3iWlpy8rU1aNjUbUd-PLzZ6JMled4cWZv-IG2jCROwVaW4bn7wOgkD6JqTAIdc7kjX6b1sr2rPvUbinasRYUUrYPV6mJ-0Rmv3jAp1Y2aheRN177PL1yHcT4ActQEg4z..fFuD3.1jgcLhU-xLnApXQHuqTikfotqLbhruKsEXDUqbCMdcwRPU.8odVk5dlhQInFgfISCufQ8x6dA8pwnBrpQvWP3vsURRBl6hG.bUG0tM77o35de6LGdcExOHliZG.EmGH2KxhdnfI5CllgE3RplJ2JKrRLOyR5wQYjnzGZcWSUMcj.gAoTcEcQEjEPM.d1cj5Mn-WKJ9iyUFtf-CGGThDrt61pOKgPJC0wIVHpCTzGg5ZDcADArRF1BpBVfETcQz2THQt1tkWNmIfPu2gtfOq6KgQepjA2UfoUYmwaVQq71dyoOk3Pq9jdX4WnRxgpGLgFrBfSyLf85T1EHVN0ItjxlBV9i5p9pphCrhisyMs.7X64XTvV-7RoKTA6imzqLLajq4ei9yacyQ.RuielaONoveRY.ra-fFQtFopUONvldEf88gMN-ey0npKU5EcofbfrHD0zeNWsPIXk5n2vK0UlSnWMpZyixQaNmKp.QqutYYQ-Bj6Q-sXzqb2xMLFZvGwLo-yHoBZfUfJ5CCSBrF4KmrPDGG27xnB6WYkH6n9d9m-JupPzmMn1cIH5ithlnHLHm9h6bBHa2KWSG9qQ67TFWCkTd6Di7JY-RUxtAQyAIBLtYd6hsu0Ref.SdIOrQLZhmJ.mDMStz2zdenGeFDl6sV6-SIp9l68DdXQAmEMuzgvHxzH4NIWgJ8.790YLrz51B6U3pBiph"
+  },
+  {
+   "name": "suspicious",
+   "device": {
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:135.0) Gecko/20100101 Firefox/135.0",
+    "canvas": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAQCAYAAABQrvyx",
+    "checks": {
+     "hooked": false,
+     "incognito": false,
+     "webdriver": true,
+     "phantom": true,
+     "node": true,
+     "debugger": false,
+     "foreign_dom": false,
+     "local_page": true,
+     "inconsistent": true,
+     "undetected_driver": false
+    },
+    "info": "{\"navigator\":{\"appCodeName\":false,\"appName\":false,\"platform\":\"MacIntel\",\"product\":false,\"productSub\":false,\"hardwareConcurrency\":false,\"cpuClass\":false,\"maxTouchPoints\":false,\"oscpu\":false,\"vendor\":\"Google Inc.\",\"vendorSub\":false,\"doNotTrack\":false,\"vibrate\":false,\"credentials\":false,\"storage\":false,\"requestMediaKeySystemAccess\":false,\"bluetooth\":false},\"window\":{\"Image\":true,\"innerHeight\":false,\"innerWidth\":false,\"screenX\":false,\"screenY\":false,\"isSecureContext\":false,\"devicePixelRatio\":false,\"toolbar\":false,\"locationbar\":false,\"ActiveXObject\":false,\"external\":false,\"mozRTCPeerConnection\":false,\"postMessage\":false,\"webkitRequestAnimationFrame\":false,\"BluetoothUUID\":false,\"netscape\":false},\"document\":{\"characterSet\":true,\"compatMode\":true,\"documentMode\":false,\"layers\":true,\"images\":true},\"webgl\":{\"supportedExtensions\":[\"EXT_texture_filter_anisotropic\",\"WEBGL_debug_renderer_info\"],\"antialias\":true,\"blueBits\":\"BLUE_BITS\",\"depthBits\":\"DEPTH_BITS\",\"greenBits\":\"GREEN_BITS\",\"maxAnisotropy\":\"MAX_TEXTURE_MAX_ANISOTROPY_EXT\",\"maxCombinedTextureImageUnits\":\"MAX_COMBINED_TEXTURE_IMAGE_UNITS\",\"maxCubeMapTextureSize\":\"MAX_CUBE_MAP_TEXTURE_SIZE\",\"maxFragmentUniformVectors\":\"MAX_FRAGMENT_UNIFORM_VECTORS\",\"maxRenderbufferSize\":\"MAX_RENDERBUFFER_SIZE\",\"maxTextureImageUnits\":\"MAX_TEXTURE_IMAGE_UNITS\",\"maxTextureSize\":\"MAX_TEXTURE_SIZE\",\"maxVaryingVectors\":\"MAX_VARYING_VECTORS\",\"maxVertexAttribs\":\"MAX_VERTEX_ATTRIBS\",\"maxVertexTextureImageUnits\":\"MAX_VERTEX_TEXTURE_IMAGE_UNITS\",\"maxVertexUniformVectors\":\"MAX_VERTEX_UNIFORM_VECTORS\",\"shadingLanguageVersion\":\"SHADING_LANGUAGE_VERSION\",\"stencilBits\":\"STENCIL_BITS\",\"version\":\"VERSION\"},\"gpu\":\"UNMASKED_VENDOR_WEBGL/UNMASKED_RENDERER_WEBGL\",\"plugins\":\"\"}"
+   },
+   "url": "http://localhost/",
+   "ms_token": "",
+   "interaction": {
+    "moved": true,
+    "clicked": true,
+    "typed": true,
+    "moved_fast": true,
+    "typed_fast": true,
+    "impossible_touch": true,
+    "untrusted": true
+   },
+   "now": 1798300000018,
+   "random": [
+    0,
+    0,
+    42949673,
+    3654932954,
+    3284386756,
+    2978767641,
+    138547333,
+    2563125645,
+    3671504302
+   ],
+   "requests": [
+    {
+     "url": "https://www.tiktok.com/api/explore/item_list/?aid=1988&count=8",
+     "signed_url": "https://www.tiktok.com/api/explore/item_list/?aid=1988&count=8&msToken=&X-Bogus=DFSzswe6sOJANnBCCsubpxr3npQR&_signature=_02B4Z6wo00001qJtmoAAAIDAp1EYuTl7brKiXF4AAMPA7d"
+    },
+    {
+     "url": "https://www.tiktok.com/api/search/?aid=1988&keyword=a b'c",
+     "signed_url": "https://www.tiktok.com/api/search/?aid=1988&keyword=a%20b%27c&msToken=&X-Bogus=DFSzKJ-6KO2ANxhaCsubpxr3npsl&_signature=_02B4Z6wo00001qJtmoAAAIDAp1EYuTl4KLaiXl4AAMPAbb"
+    },
+    {
+     "url": "https://www.tiktok.com/api/no/query/",
+     "signed_url": "https://www.tiktok.com/api/no/query/?msToken=&X-Bogus=DFSzKx-6QDGANch0Csubpxr3npsa&_signature=_02B4Z6wo00001qJtmoAAAIDAp1EYuTl5roaiXl4AAMPA78"
+    },
+    {
+     "url": "https://www.tiktok.com/api/commit/?aid=1988",
+     "body": "{\"type\":1,\"text\":\"é\"}",
+     "content_type": "application/json",
+     "signed_url": "https://www.tiktok.com/api/commit/?aid=1988&msToken=&X-Bogus=DFSzKx-6892qY5h0Csubpxr3npKl&_signature=_02B4Z6wo00001qJtmoAAAIDAp1EYuTl6T3KiXl4AAMPA71"
+    },
+    {
+     "url": "https://www.tiktok.com/api/order/?b=1&aid=1988&b=2=3",
+     "body": "{\"b\":[{\"z\":1.50,\"y\":null}],\"a\":{\"d\":true,\"c\":1e21},\"10\":\"say \\\"hi\\\"\",\"9\":12345678901234567890}",
+     "content_type": "application/json; charset=utf-8",
+     "signed_url": "https://www.tiktok.com/api/order/?b=1&aid=1988&b=2=3&msToken=&X-Bogus=DFSzKx-6X-Qc35h0Csubpxr3npQW&_signature=_02B4Z6wo00001qJtmoAAAIDAp1EYuTl7FV6iXl4AAMPA78"
+    },
+    {
+     "url": "https://www.tiktok.com/api/form/?aid=1988",
+     "body": "b=2&a=x%20y&c=&9=1&d",
+     "content_type": "application/x-www-form-urlencoded",
+     "signed_url": "https://www.tiktok.com/api/form/?aid=1988&msToken=&X-Bogus=DFSzKx-689-Z3Oh0Csubpxr3npsf&_signature=_02B4Z6wo00001qJtmoAAAIDAp1EYuTl4klaiXl4AAMPAbb"
+    },
+    {
+     "url": "https://www.tiktok.com/api/plain/?aid=1988",
+     "body": "hello",
+     "content_type": "text/plain",
+     "signed_url": "https://www.tiktok.com/api/plain/?aid=1988&msToken=&X-Bogus=DFSzKx-6895sCOh0Csubpxr3npQO"
+    }
+   ],
+   "frontier": {
+    "query": "aid=1988&room_id=7300000000000000000&compress=gzip",
+    "payload": "live_id=12,aid=1988,room_id=7300000000000000000",
+    "bogus": "W8MqWhtBJEUZqQ8K",
+    "gnarly": null
+   },
+   "websocket_gnarly": null,
+   "info_header": "RcL1CH24DD1uO1HAU7cnkc7V7.llBXBSMmOD4tDprpWAbLTIrsRd1WNRyY22a3Nm0YqrUZpfsQgaQK4NeHjUtsKnNbQdRGtU8DACSXjwtXyWTMAUPlFPOmC-017dB-2Fi.WHPoUj9aOFOj5HSGlgO9t7aamFi0wzX33BQ4TawulMd9QsLo5RtbbqunJ8TcvI8H3FSLYeia4eYh2CDqRIwyryHoClMHihTuEI24M2lkhp8JqqkzJs7eDKtssESgEKwaT2dexLKuNhF.Ugn-kTS1XyMaIeJJe3x43r4G9uftkqn3tUONKmESo8InhWaUPVKLyCAqChO4lNtdw4HAzNMuo2xqlmJUxffO9Ksyc-SGFXRcCXYGRWObqkVu5X4xPex8GUd2lHHnBrmpMkWk55ZzZFppLajCwmBaTioFBYIGGXPVnPRsKyrzwL22.OeITMH0fm7boG2dbVedHSvdzDnQJipg-aFRWM8Ok4wY39GC02CsZhOUqUpYshCwrQH8KUZERcJPHywh4WXswj4v7iQFVE-4ntCo97rVRwd3zEq5GZYNSZvPRa4VtR5JJBswnH0Zhe0XnhsfriA7PqE3d6PuqQZdu1lo.QSK3YQDtRiMGXGn.Y1G9LNLOTIhAnHDe9-ut9IIW.sPNI0Mmk-XLwOqN1Xyd2lJY6hqmkHktM9mCdRlcF.z.zXbDXnLl.XO43Gi4uhC.PTvqB5QLWYhUVTMapfrBgd2HQkyfz9Xr9DuohzmXf.evkpt.HHbGPHojhygVhIxQIA7JoBHyHS46.XkMOeiiN5PZiUiqC5vy7OpYZG0rKO8bB46GKSzFY80tQreInl8LGymyiAZhO9qZza8OD31lGFio7DVW2CRH.txLrVnOJ9ZO9uc-hhjAtRlA4RSsLzgvyLzcGmmFy5tJwlMb9qxCoAuY-D8xPnBqwfg39QyQ3X3qBNNZhv7vpvdAEpl4P8I4mR95I8AYEeBE5AomfhTetv-QiKwaKJq0XzBYFmQsmBuTZ4CPXwc9ZusMB7yKFm2zNTwGAdu4HC0m5bhNShiCvVEMlUVv91CHt457L9XSASGARFmp5IgjfJnamnJIaki81SRkNAduya8YdKicEubg8d-YQyHvWvWGwtwVJ32yLEoQwSSQU8261wKCjEIQ1joDiVBZj9h96f4Ou.QHTxHp5unjzRu0RB6nnNbAhVT99oCNolXX88wxN-kMdNcmQFWZU28hi-QwXZtCM-8HwjaJS3b8e71WyGL61ThySbdZpeUocBhHRayQyGWfb8.0NpMPRmWiWSVtAACta3b74IfWIHq.FVgAGrsytDyoRdpdXuPlBzAxl73.IF8NX8jKaEuA1rmXghSBFI2jGZ6SBPw7ASjUUj.ps7yHgB2gmeuVJQw-ZZLRKYUgXE0AUOLCT1U4yS4m4EWjEHNA8tvf8ifB7RQstDpMs-VUQASI-kH.zRSmf01r1VPK-LPhq0VKihQIJFDkFFpq99HsKy5Xg8An7GLaw3km.WvEn0OgeE5kkInEvHE0n.B9-7x7qqtSoky6ohp9A7tvWqinHQntJrKcf32RgT728m-Ei16L3SWolHeuU-RdbjOeR5XYhm4GzEr6VxfiE1x9jM-UeYM8q-zGCISs2YhlL7oUazFD4I00bS89cNX3sB-N3SCtDaaGJ3SfoUz6oO0d8UO6p0vQvWb-Gfj-JCWMQJWEufLRUQt3tJd4D3ARm0VZyZw69Wco4PpEYLO-jM2geoogf77Zj-FTLkVkEtoTj9CMP.NIOl9qym9ln8HKqBOClgyLYTt5l8pXtTddwK3bLyJckXKZ0WhFz5sCIVwgKKU596DCgVqZC9sGGKMnYxeOl7qWetJozmkWsc4onJJzbSuvsgGMWyv6bQXeR1-aIDFWPfN7Cu6Rps50dGi6eqVHm3H1BZvj5DeTMRSkCirFCTU0GCSpobetq189jfCveMbSgfmp6oRF2SM2vPoDzDbKH3i2PWYBAqvvzv4Q6QcKBTRJJsIn.DfyDKqmZH-7FiBh4rT15VjtUDggwXdinqpgiEsqO8ie8Yhv6wTzwdrTB9IQrsrmd3pM0GXAK1vyAwI0MD9rWl.ia6i90GefJhkb--r5pff2m1596dbwEgd9EAf4QryrZWEri98yCYzSfmfJCquUcrlFuozCiMwGF5AeTdH8i4e8Smfs4tQrbSkP8ICGl.5rwGck0ErFOuzfvhrQGRuNHxakm-6m9LgRCf5XBSM6mGjYg.kNkhKjY0veMb2.1E1fdGs2Uv4fiYwkjRDMRmq8c.OcfbHsHG4vFxtd5TdqwS-XN5w7C-It1Hf1VUnI9"
+  }
+ ]
+}

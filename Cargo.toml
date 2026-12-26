@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+
+[workspace.dependencies]
+decompiler = { path = "crates/decompiler" }
+extractor = { path = "crates/extractor" }
+signer = { path = "crates/signer" }
+
+base64 = "0.22"
+flate2 = "1"
+getrandom = "0.3"
+md-5 = "0.10"
+oxc = { version = "0.164.0", features = ["semantic", "codegen", "ast_visit"] }
+rc4 = "0.1"
+ryu-js = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"

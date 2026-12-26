@@ -1,0 +1,10 @@
+[package]
+name = "decompiler"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+base64.workspace = true
+flate2.workspace = true
+oxc.workspace = true
+thiserror.workspace = true

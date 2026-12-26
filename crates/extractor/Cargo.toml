@@ -1,0 +1,16 @@
+[package]
+name = "extractor"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+base64.workspace = true
+decompiler.workspace = true
+flate2.workspace = true
+getrandom.workspace = true
+oxc.workspace = true
+rc4.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+signer.workspace = true
+thiserror.workspace = true

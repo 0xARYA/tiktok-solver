@@ -1,0 +1,85 @@
+use std::sync::Arc;
+
+use crate::request::{FrontierSignature, Request, Signed};
+use crate::runtime::{Runtime, SystemRuntime};
+use crate::signer::Identity;
+use crate::state::{Interaction, PageState};
+use crate::{info, url};
+
+/// One open page: signs its requests in the order it makes them.
+pub struct Page<E = SystemRuntime> {
+    pub(crate) identity: Arc<Identity>,
+    pub(crate) state: PageState,
+    pub(crate) runtime: E,
+}
+
+impl<E: Runtime> Page<E> {
+    /// What to store to [`resume`](crate::Signer::resume) the page elsewhere.
+    pub fn state(&self) -> &PageState {
+        &self.state
+    }
+
+    /// Takes over the token of a response's `x-ms-token` header.
+    pub fn renew_token(&mut self, ms_token: impl Into<String>) {
+        self.state.ms_token = ms_token.into();
+    }
+
+    /// Replaces what the page is taken to have seen of its user.
+    pub fn set_interaction(&mut self, interaction: Interaction) {
+        self.state.interaction = interaction;
+    }
+
+    /// Counts a request the page makes without signing it, as the scripts do.
+    pub fn count_unsigned_request(&mut self) {
+        self.state.total_requests += 1;
+    }
+
+    pub fn sign(&mut self, request: Request) -> Signed {
+        self.state.total_requests += 1;
+        self.state.signed_requests += 1;
+
+        let recipe = &self.identity.recipe;
+        let url = recipe.sign(&self.state, &request, &mut self.runtime);
+
+        let mut signed = self.signed(url);
+        if let Some(content_type) = request.content_type {
+            signed.headers.push(("Content-Type", content_type.into()));
+        }
+
+        signed
+    }
+
+    /// Signs a websocket's URL, whose query the scripts leave as it is.
+    /// Nothing for SDKs before 5.3, which cannot sign one.
+    pub fn sign_websocket(&mut self, url: &str) -> Option<Signed> {
+        let recipe = &self.identity.recipe;
+        let query = url::query(url);
+        let signature = recipe.uncounted_gnarly(&self.state, query, &[], &mut self.runtime)?;
+
+        // Of what the signature is made of, only these change under `encodeURIComponent`.
+        let signature = signature.replace('/', "%2F").replace('=', "%3D");
+        Some(self.signed(url::append(url, "X-Gnarly", &signature)))
+    }
+
+    /// Signs a query and the payload that goes with it, as the scripts' `frontierSign` and the
+    /// signer they hand to websocket clients do.
+    pub fn sign_frontier(&mut self, query: &str, payload: Option<&[u8]>) -> FrontierSignature {
+        self.state.frontier_signatures += 1;
+
+        let recipe = &self.identity.recipe;
+        recipe.sign_frontier(&self.state, query, payload, &mut self.runtime)
+    }
+
+    /// The `X-Mssdk-Info` header some endpoints expect.
+    pub fn info_header(&mut self) -> (&'static str, String) {
+        let info = info::seal(&self.identity.info, &mut self.runtime);
+        ("X-Mssdk-Info", info)
+    }
+
+    fn signed(&self, url: String) -> Signed {
+        Signed {
+            url,
+            headers: vec![("User-Agent", self.identity.user_agent.clone())],
+        }
+    }
+}

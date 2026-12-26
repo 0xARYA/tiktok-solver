@@ -1,0 +1,13 @@
+[package]
+name = "signer"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+getrandom.workspace = true
+md-5.workspace = true
+rc4.workspace = true
+ryu-js.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["float_roundtrip"] }
+sha2.workspace = true
