@@ -1,5 +1,7 @@
 use std::sync::Arc;
 
+use crate::build::Signing;
+use crate::report::{self, Report, ReportTarget};
 use crate::request::{FrontierSignature, Request, Signed};
 use crate::runtime::{Runtime, SystemRuntime};
 use crate::signer::Identity;
@@ -49,6 +51,21 @@ impl<E: Runtime> Page<E> {
         signed
     }
 
+    /// Reports the browser, as a page does before its first request. The response brings the page's first
+    /// real token. Nothing for SDKs before 5.3, whose reports look different.
+    pub fn report(&mut self, target: &ReportTarget) -> Option<Report> {
+        let Identity { device, build, .. } = &*self.identity;
+        let Signing::Dynosaur(_) = build.signing else {
+            return None;
+        };
+        let visitor_id = &target.visitor_id;
+        let body = report::body(device, build, &self.state, visitor_id, &mut self.runtime);
+
+        let request = Request::post(&target.url, body.as_bytes(), report::CONTENT_TYPE);
+        let Signed { url, headers } = self.sign(request);
+        Some(Report { url, headers, body })
+    }
+
     /// Signs a websocket's URL, whose query the scripts leave as it is.
     /// Nothing for SDKs before 5.3, which cannot sign one.
     pub fn sign_websocket(&mut self, url: &str) -> Option<Signed> {
@@ -72,14 +89,15 @@ impl<E: Runtime> Page<E> {
 
     /// The `X-Mssdk-Info` header some endpoints expect.
     pub fn info_header(&mut self) -> (&'static str, String) {
-        let info = info::seal(&self.identity.info, &mut self.runtime);
+        let host = self.state.location.split('/').next().unwrap_or_default();
+        let info = info::header(&self.identity.device, host, &mut self.runtime);
         ("X-Mssdk-Info", info)
     }
 
     fn signed(&self, url: String) -> Signed {
         Signed {
             url,
-            headers: vec![("User-Agent", self.identity.user_agent.clone())],
+            headers: vec![("User-Agent", self.identity.device.user_agent.clone())],
         }
     }
 }

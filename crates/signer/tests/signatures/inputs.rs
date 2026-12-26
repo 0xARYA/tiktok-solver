@@ -1,7 +1,7 @@
 use std::collections::VecDeque;
 
 use serde::Deserialize;
-use signer::Runtime;
+use signer::{Canvas, Device, EnvironmentChecks, Runtime};
 
 /// The page's clock, in milliseconds, and the random numbers it drew, in order.
 #[derive(Deserialize)]
@@ -18,5 +18,27 @@ impl Runtime for Inputs {
 
     fn random(&mut self) -> u32 {
         self.random.pop_front().unwrap_or_default()
+    }
+}
+
+/// The part of a device that signatures depend on.
+#[derive(Deserialize)]
+pub struct SignedDevice {
+    user_agent: String,
+    canvas: String,
+    checks: EnvironmentChecks,
+}
+
+impl From<SignedDevice> for Device {
+    fn from(signed: SignedDevice) -> Self {
+        Self {
+            user_agent: signed.user_agent,
+            canvas: Canvas {
+                signature_drawing: signed.canvas,
+                ..Canvas::default()
+            },
+            checks: signed.checks,
+            ..Self::default()
+        }
     }
 }

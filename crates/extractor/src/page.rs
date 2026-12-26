@@ -3,8 +3,11 @@ use base64::alphabet::Alphabet;
 use base64::engine::general_purpose::{GeneralPurpose, PAD};
 use rc4::{KeyInit, Rc4, StreamCipher};
 use serde::Deserialize;
+use signer::ReportTarget;
 
 use crate::error::{Error, Result};
+
+const NO_CONFIG: Error = Error::NotFound("script configuration of the page");
 
 const MAIN_SCRIPT: &str = "/webmssdk.js";
 
@@ -43,7 +46,7 @@ pub fn main_script_url(html: &str) -> Result<&str> {
 
 /// The address an HTML page gets its [`Settings`](crate::Settings) from. Only pages on SDK 5.3 have any.
 pub fn settings_url(html: &str, page_url: &str) -> Result<String> {
-    let config = Config::of(html).ok_or(Error::NotFound("script configuration of the page"))?;
+    let config = Config::of(html).ok_or(NO_CONFIG)?;
 
     let location = page_url
         .split_once("://")
@@ -63,6 +66,20 @@ pub fn settings_url(html: &str, page_url: &str) -> Result<String> {
         "https://{}/web/resource?eq={query}",
         config.report_domain
     ))
+}
+
+/// Where an HTML page on SDK 5.3 reports its browser, and the id it gave the visitor.
+pub fn report_target(html: &str) -> Result<ReportTarget> {
+    let config = Config::of(html).ok_or(NO_CONFIG)?;
+    let visitor_id = html
+        .split_once("\"wid\":\"")
+        .and_then(|(_, rest)| rest.split('"').next())
+        .ok_or(Error::NotFound("visitor id of the page"))?;
+
+    Ok(ReportTarget {
+        url: format!("https://{}/web/report", config.report_domain),
+        visitor_id: visitor_id.into(),
+    })
 }
 
 /// What a page tells its main script.
@@ -119,6 +136,15 @@ mod tests {
         let expected =
             "yUuRWEaPT27JPx-S6oBLuSwUFFWrSVlFxXLLrLfYiJ115odJy55ygrI0s6yycfVzJAgmynQPHPTBBj==";
         assert_eq!(encrypt(query, 209), expected);
+    }
+
+    #[test]
+    fn reports_as_the_visitor_of_the_page() {
+        let page = r#"{"mssdk":{"region":"ttp","reportDomain":"mssdk.tiktokw.us"}}{"wid":"77"}"#;
+
+        let target = report_target(page).unwrap();
+        assert_eq!(target.url, "https://mssdk.tiktokw.us/web/report");
+        assert_eq!(target.visitor_id, "77");
     }
 
     #[test]

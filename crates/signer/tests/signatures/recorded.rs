@@ -2,9 +2,9 @@
 //! that looks like a bot.
 
 use serde::Deserialize;
-use signer::{Build, Device, Interaction, Request, Signer};
+use signer::{Build, Interaction, Request, Signer};
 
-use crate::inputs::Inputs;
+use crate::inputs::{Inputs, SignedDevice};
 
 const SDK_VERSIONS: [&str; 5] = ["5.0.0", "5.1.0", "5.2.0", "5.3.3", "5.3.4"];
 
@@ -15,11 +15,11 @@ struct Recording {
 }
 
 /// One page from its opening on: its requests in order, then the signatures for the push service and a
-/// websocket, then the info header.
+/// websocket.
 #[derive(Deserialize)]
 struct RecordedPage {
     name: String,
-    device: Device,
+    device: SignedDevice,
     url: String,
     ms_token: String,
     interaction: Interaction,
@@ -29,7 +29,6 @@ struct RecordedPage {
     frontier: RecordedFrontier,
     /// Of a websocket with the same query, where the script signs one.
     websocket_gnarly: Option<String>,
-    info_header: String,
 }
 
 #[derive(Deserialize)]
@@ -72,7 +71,7 @@ fn signs_like_a_release_of_every_sdk() {
 fn assert_signs_like(build: &Build, recorded: RecordedPage) {
     let place = format!("{}, page \"{}\"", build.sdk_version, recorded.name);
 
-    let signer = Signer::new(build, recorded.device);
+    let signer = Signer::new(build, recorded.device.into());
     let mut page = signer.open_in(recorded.inputs, &recorded.url);
     page.renew_token(&recorded.ms_token);
     page.set_interaction(recorded.interaction);
@@ -93,9 +92,6 @@ fn assert_signs_like(build: &Build, recorded: RecordedPage) {
         let signed = page.sign_websocket(&url).unwrap();
         assert_eq!(signed.url, format!("{url}&X-Gnarly={gnarly}"), "{place}");
     }
-
-    let (_, info_header) = page.info_header();
-    assert_eq!(info_header, recorded.info_header, "{place}");
 }
 
 fn unsigned(request: &RecordedRequest) -> Request<'_> {

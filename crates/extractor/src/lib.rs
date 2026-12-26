@@ -11,5 +11,5 @@ mod versions;
 pub use build::extract_build;
 pub use error::{Error, Result};
 pub use extra_script::ExtraSource;
-pub use page::{main_script_url, settings_url};
+pub use page::{main_script_url, report_target, settings_url};
 pub use settings::Settings;

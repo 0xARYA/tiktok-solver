@@ -59,10 +59,12 @@ if let Some(token) = response.headers().get("x-ms-token") {
 }
 ```
 
+A real page first reports its browser to TikTok and gets its token in return. `page.report` makes that request.
+
 Keep `device` and `build` and reuse them. Repeat step 2 when a script's address changes, and once per region you send from,
 since regions do run different releases.
 
-`cargo doc -p signer --no-deps --open` has examples for POST requests, live rooms, login calls and Creative Center.
+`cargo doc -p signer --no-deps --open` has examples for the report, POST requests, live rooms, login calls and Creative Center.
 
 ## How TikTok signs
 
@@ -70,10 +72,10 @@ since regions do run different releases.
 
 | Site | SDK | VM Arch | Tokens |
 |---|---|---|---|
-| Main site | 5.3 | register, in two scripts | `X-Dynosaur`, `X-Gnarly` |
-| Ads login | 5.2 | register | `X-Bogus`, `X-Gnarly` |
-| Seller Center | 5.1 | stack | `X-Bogus`, `X-Gnarly` |
-| Shop, Partner Center | 5.0 | stack | `X-Bogus`, `_signature` |
+| Main site | 5.3.3 | register, in two scripts | `X-Dynosaur`, `X-Gnarly` |
+| Ads login | 5.2.0 | register | `X-Bogus`, `X-Gnarly` |
+| Seller Center | 5.1.0 | stack | `X-Bogus`, `X-Gnarly` |
+| Shop, Partner Center | 5.0.0 | stack | `X-Bogus`, `_signature` |
 
 ### The VMs
 

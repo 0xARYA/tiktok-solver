@@ -1,6 +1,8 @@
-// Reads a `Device` from the browser it runs in, asking what TikTok's scripts ask.
+// Reads a `Device` from the browser it runs in.
 // Usage: paste into the console of a normal tab on https://www.tiktok.com, then store the copied JSON.
-(() => {
+(async () => {
+  // The console lends `copy` only until the first wait.
+  const store = typeof copy === "function" ? copy : null;
   const agent = navigator.userAgent.toLowerCase();
   const platform = navigator.platform.toLowerCase();
   const includesAny = (text, words) => words.some((word) => text.includes(word));
@@ -12,7 +14,8 @@
     }
   };
 
-  function canvas() {
+  // The small drawing goes into every signature, the colorful one into the device report.
+  function signatureDrawing() {
     const element = document.createElement("canvas");
     element.width = 48;
     element.height = 16;
@@ -21,13 +24,50 @@
     context.font = "14px serif";
     context.fillText("龘ฑภ경", 2, 12);
     context.shadowBlur = 2;
-    // No canvas has these two. The scripts set them, so they are kept to compare the drawings.
-    context.showOffsetX = 1;
-    context.showColor = "lime";
     context.arc(8, 8, 8, 0, 2);
     context.stroke();
 
     return element.toDataURL();
+  }
+
+  function reportDrawing() {
+    const element = document.createElement("canvas");
+    element.width = 94;
+    element.height = 31;
+
+    const context = element.getContext("2d");
+    const gradient = (line, stops) => {
+      const made = context.createLinearGradient(...line);
+      for (const [offset, color] of stops) made.addColorStop(offset, color);
+      return made;
+    };
+
+    context.fillStyle = gradient([10, 0, 180, 1], [
+      [0, "red"], [0.1, "white"], [0.2, "blue"], [0.3, "yellow"], [0.4, "purple"], [0.7, "orange"], [1, "magenta"],
+    ]);
+    context.fillRect(0, 10, 100, 6);
+
+    context.beginPath();
+    context.fillStyle = gradient([0, 0, 100, 100], [[0, "green"], [0.5, "yellow"], [0.7, "orange"], [1, "magenta"]]);
+    context.arc(50, 10, 25, 0, 2 * Math.PI);
+    context.stroke();
+
+    context.fillStyle = "rgba(150, 32, 170, .97)";
+    context.font = "12px Sans";
+    context.textBaseline = "top";
+    context.fillText("*+(}#?🐼 🎅", 18, 18);
+
+    context.shadowBlur = 1;
+    context.fillStyle = "rgba(47, 211, 69, .99)";
+    context.font = "14px Sans";
+    context.fillText("🐼OynG@%tp$", 3, 3);
+
+    context.beginPath();
+    context.arc(30, 10, 20, 0, 2 * Math.PI);
+    context.strokeStyle = "rgba(255, 12, 220, 1)";
+    context.stroke();
+
+    return element.toDataURL("image/png");
   }
 
   function hooked() {
@@ -109,88 +149,147 @@
     return isTouchReplaced || isRttReplaced || isProxied;
   }
 
-  // The scripts describe a property by its value, or by `true` when it is an object or a function.
-  function describe(owner, names) {
-    const describeOne = (value) => {
-      if (value == null) return false;
-      return typeof value === "function" || typeof value === "object" ? true : value;
-    };
-
-    return Object.fromEntries(names.map((name) => [name, describeOne(owner[name])]));
-  }
-
   function graphics() {
     const context = document.createElement("canvas").getContext("webgl", { stencil: true });
-    if (!context) return { webgl: {}, gpu: "" };
-
     const parameter = (name) => context.getParameter(context[name]);
     const anisotropy = context.getExtension("EXT_texture_filter_anisotropic");
     const unmasked = context.getExtension("WEBGL_debug_renderer_info");
-    const vendor = context.getParameter(unmasked.UNMASKED_VENDOR_WEBGL);
-    const renderer = context.getParameter(unmasked.UNMASKED_RENDERER_WEBGL);
 
     return {
-      webgl: {
-        supportedExtensions: context.getSupportedExtensions() || [],
-        antialias: context.getContextAttributes().antialias,
-        blueBits: parameter("BLUE_BITS"),
-        depthBits: parameter("DEPTH_BITS"),
-        greenBits: parameter("GREEN_BITS"),
-        maxAnisotropy: anisotropy ? context.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 2 : null,
-        maxCombinedTextureImageUnits: parameter("MAX_COMBINED_TEXTURE_IMAGE_UNITS"),
-        maxCubeMapTextureSize: parameter("MAX_CUBE_MAP_TEXTURE_SIZE"),
-        maxFragmentUniformVectors: parameter("MAX_FRAGMENT_UNIFORM_VECTORS"),
-        maxRenderbufferSize: parameter("MAX_RENDERBUFFER_SIZE"),
-        maxTextureImageUnits: parameter("MAX_TEXTURE_IMAGE_UNITS"),
-        maxTextureSize: parameter("MAX_TEXTURE_SIZE"),
-        maxVaryingVectors: parameter("MAX_VARYING_VECTORS"),
-        maxVertexAttribs: parameter("MAX_VERTEX_ATTRIBS"),
-        maxVertexTextureImageUnits: parameter("MAX_VERTEX_TEXTURE_IMAGE_UNITS"),
-        maxVertexUniformVectors: parameter("MAX_VERTEX_UNIFORM_VECTORS"),
-        shadingLanguageVersion: parameter("SHADING_LANGUAGE_VERSION"),
-        stencilBits: parameter("STENCIL_BITS"),
-        version: parameter("VERSION"),
-        vendor,
-        renderer,
-      },
-      gpu: `${vendor}/${renderer}`,
+      vendor: context.getParameter(unmasked.UNMASKED_VENDOR_WEBGL),
+      renderer: context.getParameter(unmasked.UNMASKED_RENDERER_WEBGL),
+      version: parameter("VERSION"),
+      shading_language_version: parameter("SHADING_LANGUAGE_VERSION"),
+      extensions: context.getSupportedExtensions(),
+      antialias: context.getContextAttributes().antialias,
+      blue_bits: parameter("BLUE_BITS"),
+      green_bits: parameter("GREEN_BITS"),
+      depth_bits: parameter("DEPTH_BITS"),
+      stencil_bits: parameter("STENCIL_BITS"),
+      max_anisotropy: anisotropy && context.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT),
+      max_combined_texture_image_units: parameter("MAX_COMBINED_TEXTURE_IMAGE_UNITS"),
+      max_cube_map_texture_size: parameter("MAX_CUBE_MAP_TEXTURE_SIZE"),
+      max_fragment_uniform_vectors: parameter("MAX_FRAGMENT_UNIFORM_VECTORS"),
+      max_renderbuffer_size: parameter("MAX_RENDERBUFFER_SIZE"),
+      max_texture_image_units: parameter("MAX_TEXTURE_IMAGE_UNITS"),
+      max_texture_size: parameter("MAX_TEXTURE_SIZE"),
+      max_varying_vectors: parameter("MAX_VARYING_VECTORS"),
+      max_vertex_attributes: parameter("MAX_VERTEX_ATTRIBS"),
+      max_vertex_texture_image_units: parameter("MAX_VERTEX_TEXTURE_IMAGE_UNITS"),
+      max_vertex_uniform_vectors: parameter("MAX_VERTEX_UNIFORM_VECTORS"),
     };
+  }
+
+  // Asked of an empty frame, because the page adds names of its own.
+  function globals() {
+    const frame = document.createElement("iframe");
+    frame.style.display = "none";
+    document.body.appendChild(frame);
+
+    const names = Object.getOwnPropertyNames(frame.contentWindow);
+    const functions = names.filter((name) => typeof frame.contentWindow[name] === "function").length;
+    frame.remove();
+
+    return { names, functions, eval_length: eval.toString().length };
+  }
+
+  function interfaces() {
+    const looked = {
+      navigator: ["vibrate", "credentials", "storage", "requestMediaKeySystemAccess", "bluetooth"],
+      window: [
+        "Image", "toolbar", "locationbar", "external", "mozRTCPeerConnection", "postMessage",
+        "webkitRequestAnimationFrame", "BluetoothUUID", "netscape", "localStorage", "sessionStorage", "indexedDB",
+        "chrome", "InstallTrigger", "StyleMedia", "ApplePaySession",
+      ],
+    };
+
+    return Object.entries(looked).flatMap(([owner, names]) =>
+      names.filter((name) => window[owner][name] != null).map((name) => `${owner}.${name}`));
   }
 
   function plugins() {
-    const describePlugin = (plugin) => {
-      const types = Array.from(plugin, (mime) => mime.type);
-      return plugin.name + (plugin.version || "") + plugin.filename + types.join("");
+    return Array.from(navigator.plugins, (plugin) => ({
+      name: plugin.name,
+      file_name: plugin.filename,
+      media_types: Array.from(plugin, ({ type, suffixes }) => ({ name: type, suffixes })),
+    }));
+  }
+
+  // A font is installed if it changes the size of a text.
+  function fonts() {
+    const generic = ["monospace", "sans-serif", "serif"];
+    const known = [
+      "Trebuchet MS", "Wingdings", "Sylfaen", "Segoe UI", "Constantia", "SimSun-ExtB", "MT Extra", "Gulim",
+      "Leelawadee", "Tunga", "Meiryo", "Vrinda", "CordiaUPC", "Aparajita", "IrisUPC", "Palatino", "Colonna MT",
+      "Playbill", "Jokerman", "Parchment", "MS Outlook", "Tw Cen MT", "OPTIMA", "Futura", "AVENIR", "Arial Hebrew",
+      "Savoye LET", "Castellar", "MYRIAD PRO",
+    ];
+    const size = (family) => {
+      const text = document.createElement("span");
+      text.innerHTML = "mmmmmmmmmmlli";
+      text.style.fontSize = "72px";
+      text.style.fontFamily = family;
+
+      document.body.appendChild(text);
+      const measured = `${text.offsetWidth}x${text.offsetHeight}`;
+      text.remove();
+      return measured;
     };
 
-    const described = Array.from(navigator.plugins).slice(0, 5).map(describePlugin);
-    return described.join("##").slice(0, 1024);
+    return known.filter((font) => generic.some((family) => size(`${font},${family}`) !== size(family)));
   }
 
-  function info() {
-    return JSON.stringify({
-      navigator: describe(navigator, [
-        "appCodeName", "appName", "platform", "product", "productSub", "hardwareConcurrency", "cpuClass",
-        "maxTouchPoints", "oscpu", "vendor", "vendorSub", "doNotTrack", "vibrate", "credentials", "storage",
-        "requestMediaKeySystemAccess", "bluetooth",
-      ]),
-      window: describe(window, [
-        "Image", "innerHeight", "innerWidth", "screenX", "screenY", "isSecureContext", "devicePixelRatio", "toolbar",
-        "locationbar", "ActiveXObject", "external", "mozRTCPeerConnection", "postMessage",
-        "webkitRequestAnimationFrame", "BluetoothUUID", "netscape",
-      ]),
-      document: {
-        ...describe(document, ["characterSet", "compatMode", "documentMode", "layers", "images"]),
-        location: document.location.host,
-      },
-      ...graphics(),
-      plugins: plugins(),
-    });
+  function audioTypes() {
+    const codecs = {
+      aac: ["", "aac"], flac: ["", "flac"],
+      mp4: ["", "mp4a.40", "mp4a.40.2", "mp4a.40.4", "mp4a.40.5", "mp4a.40.29", "mp4a.6B", "Opus", "flac"],
+      mpeg: ["", "mp3"], ogg: ["", "vorbis"], opus: ["", "opus"], wave: ["0", "1"], wav: ["", "1"],
+      webm: ["", "vorbis", "opus"], "3gpp": ["", "amr"], "3gpp2": ["", "amr-wb"], ac3: ["", "ac-3"],
+      amr: ["", "amr-nb"], aiff: ["", "pcm"], basic: ["", "1"], midi: ["", "midi"], mod: ["", "mod"], mp2: ["", "mp2"],
+      "x-aiff": ["", "pcm"], "x-flac": ["", "flac"], "x-wav": ["", "1"], "x-ms-wma": ["", "wma"], "x-pn-wav": ["2"],
+    };
+    const types = Object.entries(codecs).flatMap(([format, names]) =>
+      names.map((codec) => (codec ? `audio/${format}; codecs="${codec}"` : `audio/${format}`)));
+
+    const player = document.createElement("audio");
+    return Object.fromEntries(types.map((type) => [type, player.canPlayType(type)]));
   }
+
+  async function permissions() {
+    const names = [
+      "geolocation", "notifications", "push", "midi", "camera", "microphone", "speaker", "device-info",
+      "background-sync", "bluetooth", "persistent-storage", "ambient-light-sensor", "accelerometer", "gyroscope",
+      "magnetometer", "clipboard", "accessibility-events", "clipboard-read", "clipboard-write", "payment-handler",
+    ];
+    const ask = async (name) => {
+      try {
+        return [name, (await navigator.permissions.query({ name })).state];
+      } catch ({ message }) {
+        return [name, message.includes("is not a valid enum value") ? "invalid" : "failed"];
+      }
+    };
+
+    return Object.fromEntries(await Promise.all(names.map(ask)));
+  }
+
+  async function battery() {
+    if (!navigator.getBattery) return null;
+
+    const { charging, level, chargingTime, dischargingTime } = await navigator.getBattery();
+    const seconds = (time) => (Number.isFinite(time) ? time : null);
+    return {
+      is_charging: charging,
+      percent: Math.round(100 * level),
+      seconds_to_full: seconds(chargingTime),
+      seconds_to_empty: seconds(dischargingTime),
+    };
+  }
+
+  const { calendar, locale, numberingSystem, timeZone } = Intl.DateTimeFormat().resolvedOptions();
 
   const device = {
     user_agent: navigator.userAgent,
-    canvas: canvas(),
+    canvas: { signature_drawing: signatureDrawing(), report_drawing: reportDrawing() },
     checks: {
       hooked: attempt(hooked),
       // The scripts can only tell private windows of old Safari, Firefox and Internet Explorer.
@@ -205,10 +304,68 @@
       inconsistent: attempt(inconsistent),
       undetected_driver: attempt(undetectedDriver),
     },
-    info: info(),
+    navigator: {
+      app_code_name: navigator.appCodeName,
+      app_name: navigator.appName,
+      app_version: navigator.appVersion,
+      build_id: navigator.buildID,
+      do_not_track: navigator.doNotTrack,
+      operating_system: navigator.oscpu,
+      platform: navigator.platform,
+      product: navigator.product,
+      product_sub: navigator.productSub,
+      vendor: navigator.vendor,
+      vendor_sub: navigator.vendorSub,
+      device_memory: navigator.deviceMemory,
+      hardware_concurrency: navigator.hardwareConcurrency,
+      max_touch_points: navigator.maxTouchPoints,
+      languages: navigator.languages,
+      has_pdf_viewer: navigator.pdfViewerEnabled,
+    },
+    screen: {
+      width: screen.width,
+      height: screen.height,
+      available_width: screen.availWidth,
+      available_height: screen.availHeight,
+      color_depth: screen.colorDepth,
+      pixel_depth: screen.pixelDepth,
+      orientation: screen.orientation.type,
+    },
+    window: {
+      left: window.screenX,
+      top: window.screenY,
+      width: window.outerWidth,
+      height: window.outerHeight,
+      page_width: window.innerWidth,
+      page_height: window.innerHeight,
+      body_width: document.body.clientWidth,
+      body_height: document.body.clientHeight,
+      pixel_ratio: window.devicePixelRatio,
+    },
+    input: {
+      can_hover: matchMedia("(hover: hover)").matches,
+      pointer: ["none", "coarse", "fine"].find((kind) => matchMedia(`(any-pointer: ${kind})`).matches),
+      has_touch_events: attempt(() => document.createEvent("TouchEvent")),
+      has_touch_handlers: "ontouchstart" in window,
+    },
+    graphics: graphics(),
+    globals: globals(),
+    interfaces: interfaces(),
+    plugins: plugins(),
+    fonts: fonts(),
+    audio_types: audioTypes(),
+    permissions: await permissions(),
+    locale: {
+      name: locale,
+      calendar,
+      numbering_system: numberingSystem,
+      time_zone: timeZone,
+      utc_offset_hours: Math.floor(-new Date().getTimezoneOffset() / 60),
+    },
+    battery: await battery(),
   };
 
   const json = JSON.stringify(device, null, 2);
-  if (typeof copy === "function") copy(json);
+  store?.(json);
   return json;
 })();

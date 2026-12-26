@@ -16,7 +16,7 @@ impl Fingerprint {
     pub fn of(device: &Device) -> Self {
         Self {
             environment_code: environment_code(&device.checks),
-            canvas_hash: canvas_hash(&device.canvas),
+            canvas_hash: canvas_hash(&device.canvas.signature_drawing),
             is_outside_browser: device.checks.node,
         }
     }
@@ -34,7 +34,7 @@ pub fn trap_time_code(environment_code: u32) -> u32 {
 }
 
 /// Hashes 32 characters, each chosen by the hash so far.
-fn canvas_hash(canvas: &str) -> u32 {
+pub fn canvas_hash(canvas: &str) -> u32 {
     let canvas = canvas.as_bytes();
     if canvas.is_empty() {
         return 0;

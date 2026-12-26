@@ -18,8 +18,8 @@ impl Signer {
     pub fn new(build: &Build, device: Device) -> Self {
         Self(Arc::new(Identity {
             recipe: Recipe::new(build, &device),
-            user_agent: device.user_agent,
-            info: device.info,
+            build: build.clone(),
+            device,
         }))
     }
 
@@ -63,6 +63,6 @@ impl Signer {
 
 pub(crate) struct Identity {
     pub recipe: Recipe,
-    pub user_agent: String,
-    pub info: String,
+    pub build: Build,
+    pub device: Device,
 }

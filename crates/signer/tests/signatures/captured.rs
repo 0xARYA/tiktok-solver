@@ -2,13 +2,13 @@
 
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
-use signer::{Build, Device, PageState, Request, Signer, Signing};
+use signer::{Build, PageState, Request, Signer, Signing};
 
-use crate::inputs::Inputs;
+use crate::inputs::{Inputs, SignedDevice};
 
 #[derive(Deserialize)]
 struct CapturedRequest {
-    device: Device,
+    device: SignedDevice,
     state: CapturedState,
     url: String,
     body: String,
@@ -50,7 +50,7 @@ fn assert_signs_like(build: &Build, captured: Vec<CapturedRequest>) {
     assert!(!captured.is_empty());
 
     for request in captured {
-        let signer = Signer::new(build, request.device);
+        let signer = Signer::new(build, request.device.into());
         let mut page = signer.resume_in(Inputs::from(request.inputs), request.state.page);
 
         let signed = page.sign(Request::post(&request.url, request.body.as_bytes(), ""));
@@ -77,32 +77,4 @@ fn signs_like_captured_pages_of_sdk_5_2_0() {
     };
 
     assert_signs_like(&build, read("signatures-5.2.json"));
-}
-
-#[test]
-#[ignore = "needs samples/captured/info.json"]
-fn seals_a_captured_info_header() {
-    #[derive(Deserialize)]
-    struct Captured {
-        info: String,
-        #[serde(flatten)]
-        inputs: CapturedInputs,
-        header: String,
-    }
-
-    let captured: Captured = read("info.json");
-    let device = Device {
-        info: captured.info,
-        ..read::<Vec<CapturedRequest>>("signatures.json")
-            .remove(0)
-            .device
-    };
-    let signer = Signer::new(&read("build.json"), device);
-
-    // Opening a page draws two numbers for its seeds.
-    let mut inputs = Inputs::from(captured.inputs);
-    inputs.random.extend([0, 0]);
-    inputs.random.rotate_right(2);
-    let mut page = signer.open_in(inputs, "");
-    assert_eq!(page.info_header(), ("X-Mssdk-Info", captured.header));
 }

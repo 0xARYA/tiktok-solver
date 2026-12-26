@@ -13,6 +13,21 @@
 //! # }
 //! ```
 //!
+//! # Reporting the device
+//!
+//! Before anything else a page tells TikTok about the browser and gets its first real token for it. Only SDK 5.3.
+//!
+//! ```
+//! # use signer::{Page, ReportTarget};
+//! # fn example(page: &mut Page, target: &ReportTarget) {
+//! // `extractor::report_target` reads the target from the page.
+//! if let Some(report) = page.report(target) {
+//!     // POST `report.body` to `report.url` with `report.headers`,
+//!     // then pass the response's `x-ms-token` header to `page.renew_token`.
+//! }
+//! # }
+//! ```
+//!
 //! # POST requests
 //!
 //! The signature covers the body, so send the same bytes.
@@ -88,10 +103,13 @@ mod dynosaur;
 mod fingerprint;
 mod gnarly;
 mod info;
+mod json;
 mod legacy;
+mod lzw;
 mod page;
 mod proof;
 mod recipe;
+mod report;
 mod request;
 mod runtime;
 mod seal;
@@ -102,8 +120,12 @@ mod web_id;
 
 pub use build::{Build, ExtraScript, Operand, Operation, Signing, Step};
 pub use creative_center::{CreativeCenter, Viewer};
-pub use device::{Device, EnvironmentChecks};
+pub use device::{
+    Battery, Canvas, Device, EnvironmentChecks, Globals, Graphics, Input, Locale, MediaType,
+    Navigator, Plugin, Screen, Window,
+};
 pub use page::Page;
+pub use report::{Report, ReportTarget};
 pub use request::{FrontierSignature, Request, Signed};
 pub use runtime::{Runtime, SystemRuntime};
 pub use signer::Signer;
