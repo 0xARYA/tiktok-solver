@@ -16,15 +16,12 @@ It also includes a decompiler for the JSVM obfuscation that TikTok currently use
 let device: Device = serde_json::from_str(&fs::read_to_string("device.json")?)?;
 ```
 
-Send every request as that same browser, here with [`phantom`](https://github.com/bywayhq/phantom):
+Send every request as that same browser, here with [`phantom`](https://github.com/bywayhq/phantom). In the snippets below
+`fetch`/`post` are your own helpers that send a URL (POST also sends the headers and body); `token_of` reads the
+`x-ms-token` response header:
 
 ```rust
 let client = Client::browser("chrome-156-macos")?.cookies().build()?;
-
-async fn fetch(client: &Client, url: &str) -> Result<Response<String>, Box<dyn Error>> {
-    let request = client.get(url)?.content_decoding(ContentDecoding::advertised(1 << 20));
-    Ok(response_text(request.send().await?, 1 << 20).await?)
-}
 ```
 
 **2. Read TikTok's current release** from a page of the site you will call:
@@ -44,22 +41,28 @@ let build = extract_build(&main_script, Some(extra))?;
 
 *Only the main site has the second script. For the others pass `None`*
 
-**3. Sign your requests:**
+**3. Sign your requests.** The library builds each request and hands you its URL, headers and body; you send it with your
+own client. It never makes a request itself.
 
 ```rust
 let signer = Signer::new(&build, device);
 let mut page = signer.open(page_url);
 
-// `api_url` needs every parameter the page itself would send
-let signed = page.sign(Request::get(api_url));
-let response = fetch(&client, &signed.url).await?;
-
-if let Some(token) = response.headers().get("x-ms-token") {
-    page.renew_token(token.to_str()?); // the next request sends it back
+// A real page first reports its browser to TikTok, which activates its token.
+// There are up to three reports; send them all before anything else.
+let target = report_target(&html)?;
+while let Some(report) = page.report(&target) {
+    let answer = post(&client, &report.url, &report.headers, report.body).await?;
+    page.renew_token(token_of(&answer)?); // from the x-ms-token response header
 }
+
+// Now sign API calls. `api_url` needs every parameter the page itself would send.
+let signed = page.sign(Request::get(api_url));
+let answer = fetch(&client, &signed.url).await?;
+page.renew_token(token_of(&answer)?);
 ```
 
-A real page first reports its browser to TikTok and gets its token in return. `page.report` makes that request.
+Login and signup calls also need the `X-Mssdk-Info` header, which `page.info_header()` returns.
 
 Keep `device` and `build` and reuse them. Repeat step 2 when a script's address changes, and once per region you send from,
 since regions do run different releases.
