@@ -139,3 +139,7 @@ flowchart LR
 
 It's a ChaCha cipher with other constants and 5 to 20 rounds, depending on the key. Where the key goes is worked out from
 the sum of all the bytes, so everything needed to decrypt a token is in the token itself.
+
+## License
+
+[Apache-2.0](LICENSE).
