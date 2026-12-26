@@ -7,6 +7,7 @@
     "scm_version": "1.0.0.3085",
     "seed": 9896,
     "server_proof": "559b24c8e3cbd3202963c96bf2b6d542",
+    "issued_at": 1798246921499,
     "proof": [
       {
         "operation": "xor",

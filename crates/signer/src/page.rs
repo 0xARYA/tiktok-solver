@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use crate::build::Signing;
-use crate::report::{self, Report, ReportTarget};
+use crate::build::{ExtraScript, Signing};
+use crate::report::{self, Report, ReportTarget, Subject};
 use crate::request::{FrontierSignature, Request, Signed};
 use crate::runtime::{Runtime, SystemRuntime};
 use crate::signer::Identity;
@@ -54,12 +54,32 @@ impl<E: Runtime> Page<E> {
     /// Reports the browser, as a page does before its first request. The response brings the page's first
     /// real token. Nothing for SDKs before 5.3, whose reports look different.
     pub fn report(&mut self, target: &ReportTarget) -> Option<Report> {
+        self.send_report(target, |subject, _, runtime| {
+            Some(subject.describe(runtime))
+        })
+    }
+
+    /// Reports it once more, as the extra script does a few seconds later, in greater detail. The response
+    /// brings a token of its own.
+    pub fn report_again(&mut self, target: &ReportTarget) -> Option<Report> {
+        self.send_report(target, |subject, script, runtime| {
+            subject.describe_again(script, runtime)
+        })
+    }
+
+    fn send_report(
+        &mut self,
+        target: &ReportTarget,
+        describe: impl FnOnce(&Subject, &ExtraScript, &mut E) -> Option<String>,
+    ) -> Option<Report> {
         let Identity { device, build, .. } = &*self.identity;
-        let Signing::Dynosaur(_) = build.signing else {
+        let Signing::Dynosaur(extra) = &build.signing else {
             return None;
         };
         let visitor_id = &target.visitor_id;
-        let body = report::body(device, build, &self.state, visitor_id, &mut self.runtime);
+        let runtime = &mut self.runtime;
+        let subject = Subject::new(device, build, &mut self.state, visitor_id, runtime);
+        let body = describe(&subject, extra, runtime)?;
 
         let request = Request::post(&target.url, body.as_bytes(), report::CONTENT_TYPE);
         let Signed { url, headers } = self.sign(request);

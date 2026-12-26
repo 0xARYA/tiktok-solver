@@ -32,6 +32,27 @@ pub struct ExtraScript {
     pub proof: Vec<Step>,
     /// The proof the server issues for the script.
     pub server_proof: String,
+    /// When the server issued it, in Unix milliseconds.
+    pub issued_at: u64,
+    /// How the script writes its report. Nothing for one without a proof.
+    pub numbering: Option<Numbering>,
+}
+
+/// The numbers a script puts in the place of its report's names. It lists the names by their hash.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Numbering {
+    pub salt: u32,
+    pub fields: Vec<Field>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Field {
+    /// Nothing for a name the script keeps elsewhere, which an object has one of at most.
+    pub name_hash: Option<u32>,
+    pub number: u32,
+    /// The fields of an object.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fields: Vec<Field>,
 }
 
 /// One calculation on unsigned 32-bit numbers.

@@ -31,6 +31,7 @@ pub fn extract_build(main: &str, extra: Option<ExtraSource>) -> Result<Build> {
 #[cfg(test)]
 mod tests {
     use serde::Deserialize;
+    use signer::Field;
 
     use super::*;
     use crate::settings::Settings;
@@ -38,6 +39,10 @@ mod tests {
     fn sample(path: &str) -> String {
         let samples = concat!(env!("CARGO_MANIFEST_DIR"), "/../../samples");
         std::fs::read_to_string(format!("{samples}/{path}")).unwrap()
+    }
+
+    fn count(fields: &[Field]) -> usize {
+        fields.iter().map(|field| 1 + count(&field.fields)).sum()
     }
 
     /// Has to give the builds the signer's own tests sign with.
@@ -61,7 +66,13 @@ mod tests {
             let recording = sample(&format!("{recordings}/{sdk_version}.json"));
             let recording: Recording = serde_json::from_str(&recording).unwrap();
 
-            assert_eq!(extract_build(&main, Some(extra)).unwrap(), recording.build);
+            let mut build = extract_build(&main, Some(extra)).unwrap();
+            if let Signing::Dynosaur(extra) = &mut build.signing {
+                // Too long to keep in a recording.
+                let numbering = extra.numbering.take().unwrap();
+                assert_eq!(count(&numbering.fields), 452);
+            }
+            assert_eq!(build, recording.build);
         }
     }
 

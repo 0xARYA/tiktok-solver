@@ -1,4 +1,5 @@
 mod arithmetic;
+mod numbering;
 
 use decompiler::{Program, Script};
 use oxc::allocator::Allocator;
@@ -24,13 +25,19 @@ pub fn read(extra: ExtraSource) -> Result<ExtraScript> {
     let allocator = Allocator::default();
     let script = Script::parse(&allocator, &program)?;
 
-    let server_proof = extra.settings.server_proof.clone();
+    let Settings {
+        server_proof,
+        issued_at,
+        ..
+    } = extra.settings.clone();
     if !program.contains(PROOF) {
         return Ok(ExtraScript {
             scm_version: "0".into(),
             seed: 0,
             proof: Vec::new(),
             server_proof,
+            issued_at,
+            numbering: None,
         });
     }
 
@@ -52,6 +59,8 @@ pub fn read(extra: ExtraSource) -> Result<ExtraScript> {
         proof: arithmetic::steps(&script, proof)
             .ok_or(Error::NotFound("readable proof function"))?,
         server_proof,
+        issued_at,
+        numbering: Some(numbering::read(&script).ok_or(Error::NotFound("numbered report"))?),
     })
 }
 

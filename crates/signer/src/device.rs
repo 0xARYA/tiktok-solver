@@ -13,6 +13,8 @@ pub struct Device {
     pub window: Window,
     pub input: Input,
     pub graphics: Graphics,
+    pub webgl2: Option<WebGl2>,
+    pub webgpu: Option<WebGpu>,
     pub globals: Globals,
     /// Of the interfaces the scripts look for, those the browser has, such as `navigator.vibrate`.
     pub interfaces: BTreeSet<String>,
@@ -32,6 +34,8 @@ pub struct Device {
 pub struct Canvas {
     pub signature_drawing: String,
     pub report_drawing: String,
+    /// Whether drawing it again gives the same.
+    pub is_stable: bool,
 }
 
 /// What each of the scripts' environment checks answers in that browser.
@@ -67,6 +71,9 @@ pub struct Navigator {
     pub max_touch_points: u32,
     pub languages: Vec<String>,
     pub has_pdf_viewer: Option<bool>,
+    pub has_cookies: bool,
+    /// The browser's estimate for its connection.
+    pub round_trip_milliseconds: Option<u32>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -92,6 +99,7 @@ pub struct Window {
     pub body_width: u32,
     pub body_height: u32,
     pub pixel_ratio: f64,
+    pub has_location_bar: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -104,7 +112,7 @@ pub struct Input {
 }
 
 /// What WebGL says of the graphics card.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Graphics {
     pub vendor: String,
     pub renderer: String,
@@ -127,6 +135,47 @@ pub struct Graphics {
     pub max_vertex_attributes: u32,
     pub max_vertex_texture_image_units: u32,
     pub max_vertex_uniform_vectors: u32,
+    pub max_viewport: [u32; 2],
+    pub line_widths: [f32; 2],
+    pub point_sizes: [f32; 2],
+}
+
+/// What WebGL 2 says beyond that.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WebGl2 {
+    pub version: String,
+    pub shading_language_version: String,
+    pub extensions: Vec<String>,
+    pub max_3d_texture_size: u32,
+    pub max_array_texture_layers: u32,
+    pub max_color_attachments: u32,
+    pub max_draw_buffers: u32,
+    pub max_samples: u32,
+    pub max_uniform_block_size: u32,
+}
+
+/// What WebGPU says of the graphics card.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WebGpu {
+    pub adapter: Adapter,
+    pub low_power_adapter: Adapter,
+    pub high_performance_adapter: Adapter,
+    pub is_fallback: bool,
+    pub features: Vec<String>,
+    pub language_features: Vec<String>,
+    /// Of a device, by the names WebGPU gives them.
+    pub limits: BTreeMap<String, u64>,
+    /// Of the formats the scripts try, those a device can make textures in.
+    pub texture_formats: BTreeSet<String>,
+    pub preferred_canvas_format: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Adapter {
+    pub vendor: String,
+    pub architecture: String,
+    pub device: String,
+    pub description: String,
 }
 
 /// What an empty page finds in its global object.

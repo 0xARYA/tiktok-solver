@@ -46,6 +46,7 @@ impl Signer {
             total_requests: REQUESTS_OF_THE_SCRIPTS,
             signed_requests: 0,
             frontier_signatures: 0,
+            loading: None,
         };
 
         self.resume_in(runtime, state)

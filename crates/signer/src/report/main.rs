@@ -1,22 +1,9 @@
-//! The device report: all the scripts find out about the browser, which a page sends before anything else.
-//! Most answers are numbers: 1 is yes and 2 is no, unless said otherwise.
+//! What the main script reports. Most answers are numbers: 1 is yes and 2 is no, unless said otherwise.
 
-use crate::build::Build;
-use crate::device::{Battery, Device, Globals, Input, Locale, Navigator, Screen, Window};
+use super::{APPS, MAIN_SITE, Subject};
+use crate::device::{Battery, Canvas, Device, Globals, Input, Locale, Navigator, Screen, Window};
 use crate::fingerprint::canvas_hash;
 use crate::json::{Json, number, object, value};
-use crate::runtime::Runtime;
-use crate::seal::seal_report;
-use crate::state::PageState;
-
-pub const CONTENT_TYPE: &str = "text/plain;charset=UTF-8";
-
-const MAIN_SITE: u32 = 1988;
-/// The main site, and the login it embeds.
-const APPS: [u32; 2] = [MAIN_SITE, 368_462];
-
-/// The scripts wait this long for a network address before they send what they collected.
-const COLLECTED_MILLISECONDS_AGO: u64 = 520;
 
 /// In the order of their bits.
 const FONTS: [&str; 29] = [
@@ -114,77 +101,13 @@ const PERMISSIONS: [&str; 20] = [
     "payment-handler",
 ];
 
-/// Where a page sends its report, and as which visitor.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ReportTarget {
-    pub url: String,
-    pub visitor_id: String,
-}
-
-/// A signed report, to be sent as a POST.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Report {
-    pub url: String,
-    pub headers: Vec<(&'static str, String)>,
-    pub body: String,
-}
-
-/// The body of a page's report.
-pub fn body(
-    device: &Device,
-    build: &Build,
-    state: &PageState,
-    visitor_id: &str,
-    runtime: &mut impl Runtime,
-) -> String {
-    let now = runtime.unix_milliseconds();
-    let loading = Loading::draw(now - COLLECTED_MILLISECONDS_AGO, runtime);
-    let report = describe(device, build, state, visitor_id, &loading);
-    let sealed = seal_report(report.get().as_bytes(), runtime);
-
-    let body = object! {
-        "magic": 538_969_122,
-        "version": 1,
-        "dataType": 8,
-        "strData": sealed,
-        "tspFromClient": now,
-    };
-    body.get().into()
-}
-
-/// When the page did what: `collected` in Unix time, the rest in milliseconds since the page opened.
-struct Loading {
-    collected: u64,
-    started: u64,
-    settings_requested: u64,
-    settings_received: u64,
-    reported: u64,
-}
-
-impl Loading {
-    fn draw(collected: u64, runtime: &mut impl Runtime) -> Self {
-        let mut up_to = |limit: u32| u64::from(runtime.random() % limit);
-        let started = 3 + up_to(6);
-        let settings_requested = 200 + up_to(900);
-        let settings_received = settings_requested + 150 + up_to(1500);
-
-        Self {
-            collected,
-            started,
-            settings_requested,
-            settings_received,
-            reported: settings_received + 1000 + up_to(4000),
-        }
-    }
-}
-
-fn describe(
-    device: &Device,
-    build: &Build,
-    state: &PageState,
-    visitor_id: &str,
-    loading: &Loading,
-) -> Json {
+pub fn describe(subject: &Subject) -> Json {
+    let Subject {
+        device,
+        state,
+        visitor_id,
+        ..
+    } = subject;
     let page_url = format!("https://{}", state.location);
     let files: Vec<String> = device
         .plugins
@@ -200,7 +123,7 @@ fn describe(
     object! {
         "tokenList": [(); 0],
         "navigator": describe_navigator(device),
-        "wID": describe_identity(device, build, state, loading),
+        "wID": describe_identity(subject),
         "window": describe_window(device, &page_url),
         "webgl": device.graphics.describe(yes_or_no(device.graphics.antialias)),
         "document": object! {
@@ -215,7 +138,7 @@ fn describe(
         "screen": describe_screen(&device.screen, &device.window),
         "plugins": object! { "plugin": files, "pv": "0", "proto": 1 },
         "custom": object! {},
-        "canvasIntegrity": describe_canvas(&device.canvas.report_drawing),
+        "canvasIntegrity": describe_canvas(&device.canvas),
         "mediaQuery": describe_media(&device.window, &device.input, &device.screen),
         "battery": describe_battery(device.battery.as_ref()),
         "msgMeta": object! {
@@ -268,7 +191,7 @@ fn describe_navigator(device: &Device) -> Json {
         "pdfViewerEnabled": text(&has_pdf_viewer),
         "hardwareConcurrency": navigator.hardware_concurrency,
         "maxTouchPoints": navigator.max_touch_points,
-        "cookieEnabled": 1,
+        "cookieEnabled": yes_or_no(navigator.has_cookies),
         "vibrate": interface("vibrate", kind::FUNCTION),
         "credentials": interface("credentials", kind::OBJECT),
         "storage": interface("storage", kind::OBJECT),
@@ -281,7 +204,15 @@ fn describe_navigator(device: &Device) -> Json {
     }
 }
 
-fn describe_identity(device: &Device, build: &Build, state: &PageState, loading: &Loading) -> Json {
+fn describe_identity(subject: &Subject) -> Json {
+    let Subject {
+        device,
+        build,
+        state,
+        loading,
+        collected,
+        ..
+    } = subject;
     let Locale {
         name,
         calendar,
@@ -298,14 +229,14 @@ fn describe_identity(device: &Device, build: &Build, state: &PageState, loading:
         "nativeName": 2,
         "jsFontsList": fonts(device),
         "syntaxError": "-1",
-        "timestamp": loading.collected.to_string(),
+        "timestamp": collected.to_string(),
         "timezone": utc_offset_hours,
         "timings": object! {
-            "coreInitMs": loading.started,
+            "coreInitMs": loading.main_script_started,
             "resourceRequestMs": loading.settings_requested,
             "resourceResponseMs": loading.settings_received,
             "exScriptLoadedMs": -1,
-            "coreDeviceReportMs": loading.reported,
+            "coreDeviceReportMs": collected - loading.opened_at,
             "exInitMs": -1,
             "exDeviceReportMs": -1,
         },
@@ -314,7 +245,7 @@ fn describe_identity(device: &Device, build: &Build, state: &PageState, loading:
         "browserType": browser_type(device),
         "iframe": 2,
         "pppt": 2,
-        "rtt": 2,
+        "rtt": yes_or_no(device.navigator.round_trip_milliseconds == Some(0)),
         "sdkVersion": build.sdk_version,
         "scmVersion": build.scm_version,
         "aid": MAIN_SITE,
@@ -344,7 +275,7 @@ fn describe_identity(device: &Device, build: &Build, state: &PageState, loading:
         "deb": 1,
         "ecdp": 1,
         "dFP": describe_elements(),
-        "vid": describe_video(loading.collected - loading.reported + loading.settings_requested),
+        "vid": describe_video(loading.opened_at + loading.settings_requested),
         "reqM": object! {
             "totalXHRRequests": state.total_requests,
             "totalFetchRequests": 0,
@@ -558,17 +489,18 @@ fn describe_screen(screen: &Screen, window: &Window) -> Json {
         "focus": 1,
         "hidden": 2,
         "visibilityState": "visible",
-        "location": 1,
-        "menubar": 1,
+        "location": yes_or_no(window.has_location_bar),
+        "menubar": yes_or_no(window.has_location_bar),
         "scrollbar": 0,
         "orientation": screen.orientation,
     }
 }
 
 /// The drawing made twice, and whether both came out the same.
-fn describe_canvas(drawing: &str) -> Json {
-    let hash = canvas_hash(drawing).to_string();
-    object! { "a": 1, "b": 1, "c": 1, "d": [&hash, &hash], "e": 1 }
+fn describe_canvas(canvas: &Canvas) -> Json {
+    let hash = canvas_hash(&canvas.report_drawing).to_string();
+    let is_stable = yes_or_no(canvas.is_stable);
+    object! { "a": is_stable, "b": is_stable, "c": is_stable, "d": [&hash, &hash], "e": 1 }
 }
 
 /// What the scripts learn of the screen by trying media queries.

@@ -10,6 +10,8 @@ use crate::error::{Error, Result};
 pub struct Settings {
     pub server_proof: String,
     pub extra_script_url: String,
+    /// When the server issued the proof, in Unix milliseconds.
+    pub issued_at: u64,
 }
 
 impl Settings {
@@ -26,6 +28,7 @@ impl Settings {
         Ok(Self {
             server_proof: content.ex_bundle_proof,
             extra_script_url: extra.url,
+            issued_at: extra.issued_at,
         })
     }
 }
@@ -48,6 +51,8 @@ struct Content {
 struct Link {
     #[serde(rename = "URL")]
     url: String,
+    #[serde(rename = "TS")]
+    issued_at: u64,
 }
 
 fn parse<'a, T: Deserialize<'a>>(json: &'a [u8]) -> Result<T> {

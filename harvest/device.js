@@ -177,7 +177,80 @@
       max_vertex_attributes: parameter("MAX_VERTEX_ATTRIBS"),
       max_vertex_texture_image_units: parameter("MAX_VERTEX_TEXTURE_IMAGE_UNITS"),
       max_vertex_uniform_vectors: parameter("MAX_VERTEX_UNIFORM_VECTORS"),
+      max_viewport: [...parameter("MAX_VIEWPORT_DIMS")],
+      line_widths: [...parameter("ALIASED_LINE_WIDTH_RANGE")],
+      point_sizes: [...parameter("ALIASED_POINT_SIZE_RANGE")],
     };
+  }
+
+  function webgl2() {
+    const context = document.createElement("canvas").getContext("webgl2");
+    if (!context) return null;
+
+    const parameter = (name) => context.getParameter(context[name]);
+    return {
+      version: parameter("VERSION"),
+      shading_language_version: parameter("SHADING_LANGUAGE_VERSION"),
+      extensions: context.getSupportedExtensions(),
+      max_3d_texture_size: parameter("MAX_3D_TEXTURE_SIZE"),
+      max_array_texture_layers: parameter("MAX_ARRAY_TEXTURE_LAYERS"),
+      max_color_attachments: parameter("MAX_COLOR_ATTACHMENTS"),
+      max_draw_buffers: parameter("MAX_DRAW_BUFFERS"),
+      max_samples: parameter("MAX_SAMPLES"),
+      max_uniform_block_size: parameter("MAX_UNIFORM_BLOCK_SIZE"),
+    };
+  }
+
+  async function webgpu() {
+    const adapter = await navigator.gpu?.requestAdapter();
+    if (!adapter) return null;
+
+    const describe = ({ info }) => ({
+      vendor: info.vendor,
+      architecture: info.architecture,
+      device: info.device,
+      description: info.description,
+    });
+    const preferring = (powerPreference) => navigator.gpu.requestAdapter({ powerPreference });
+    const device = await adapter.requestDevice();
+
+    const limits = {};
+    for (const name in device.limits) {
+      if (typeof device.limits[name] === "number") limits[name] = device.limits[name];
+    }
+
+    return {
+      adapter: describe(adapter),
+      low_power_adapter: describe(await preferring("low-power")),
+      high_performance_adapter: describe(await preferring("high-performance")),
+      is_fallback: Boolean(adapter.isFallbackAdapter ?? adapter.info.isFallbackAdapter),
+      features: [...adapter.features],
+      language_features: [...(navigator.gpu.wgslLanguageFeatures ?? [])],
+      limits,
+      texture_formats: textureFormats().filter((format) => attempt(() => {
+        const usage = GPUTextureUsage.TEXTURE_BINDING;
+        device.createTexture({ size: [1, 1, 1], format, usage }).destroy();
+        return true;
+      })),
+      preferred_canvas_format: navigator.gpu.getPreferredCanvasFormat(),
+    };
+  }
+
+  function textureFormats() {
+    const combine = (families, endings) => families.flatMap((family) => endings.map((ending) => family + ending));
+    const blocks = ["4x4", "5x4", "5x5", "6x5", "6x6", "8x5", "8x6", "8x8", "10x5", "10x6", "10x8", "10x10", "12x10", "12x12"];
+
+    return [
+      ...combine(["r8", "rg8", "rgba8", "eac-r11", "eac-rg11", "bc4-r-", "bc5-rg-", "r16", "rg16", "rgba16"], ["unorm", "snorm"]),
+      ...combine(["r8", "rg8", "rgba8", "r16", "rg16", "rgba16", "r32", "rg32", "rgba32"], ["uint", "sint"]),
+      ...combine(["r16", "rg16", "rgba16", "r32", "rg32", "rgba32"], ["float"]),
+      // The script spells these with a hyphen WebGPU does not know, so they never count as supported.
+      ...combine(["bc1-rgba-", "bc2-rgba-", "bc3-rgba-", "bc7-rgba-"], ["unorm", "unorm-srgb"]),
+      ...combine(blocks.map((block) => `astc-${block}-`), ["unorm", "unorm-srgb"]),
+      "rgba8unorm-srgb", "bgra8unorm", "bgra8unorm-srgb", "rgb9e5ufloat", "rgb10a2uint", "rgb10a2unorm", "rg11b10ufloat",
+      "bc6h-rgb-ufloat", "bc6h-rgb-float", "depth16unorm", "depth24plus", "depth24plus-stencil8", "depth32float",
+      "depth32float-stencil8", "stencil8",
+    ];
   }
 
   // Asked of an empty frame, because the page adds names of its own.
@@ -289,7 +362,11 @@
 
   const device = {
     user_agent: navigator.userAgent,
-    canvas: { signature_drawing: signatureDrawing(), report_drawing: reportDrawing() },
+    canvas: {
+      signature_drawing: signatureDrawing(),
+      report_drawing: reportDrawing(),
+      is_stable: reportDrawing() === reportDrawing(),
+    },
     checks: {
       hooked: attempt(hooked),
       // The scripts can only tell private windows of old Safari, Firefox and Internet Explorer.
@@ -321,6 +398,8 @@
       max_touch_points: navigator.maxTouchPoints,
       languages: navigator.languages,
       has_pdf_viewer: navigator.pdfViewerEnabled,
+      has_cookies: navigator.cookieEnabled,
+      round_trip_milliseconds: navigator.connection?.rtt,
     },
     screen: {
       width: screen.width,
@@ -341,6 +420,7 @@
       body_width: document.body.clientWidth,
       body_height: document.body.clientHeight,
       pixel_ratio: window.devicePixelRatio,
+      has_location_bar: window.locationbar.visible,
     },
     input: {
       can_hover: matchMedia("(hover: hover)").matches,
@@ -349,6 +429,8 @@
       has_touch_handlers: "ontouchstart" in window,
     },
     graphics: graphics(),
+    webgl2: webgl2(),
+    webgpu: await webgpu(),
     globals: globals(),
     interfaces: interfaces(),
     plugins: plugins(),

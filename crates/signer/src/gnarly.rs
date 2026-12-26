@@ -6,6 +6,7 @@ use crate::digest::md5_hex;
 use crate::fingerprint::{Fingerprint, interaction_code, time_code, trap_time_code};
 use crate::runtime::Runtime;
 use crate::seal::seal;
+use crate::shuffle::shuffle;
 use crate::state::PageState;
 
 /// The time the scripts pretend it is when they find themselves outside a browser.
@@ -150,15 +151,6 @@ fn leading_bytes(text: &str) -> u32 {
 fn as_number(text: &str) -> u32 {
     let number = text.parse::<f64>().unwrap_or_default();
     (number % 4_294_967_296.0) as u32
-}
-
-fn shuffle(fields: &mut [(u8, Value)], seed: u32) {
-    let mut state = seed;
-    for last in (1..fields.len()).rev() {
-        state = state.wrapping_mul(1_664_525).wrapping_add(0x3c6e_f35f);
-        let chosen = (u64::from(state) * (last as u64 + 1)) >> 32;
-        fields.swap(chosen as usize, last);
-    }
 }
 
 fn serialize(fields: &[(u8, Value)]) -> Vec<u8> {
